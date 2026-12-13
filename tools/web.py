@@ -51,7 +51,7 @@ def og_html(shot):
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=['--allow-file-access-from-files'])
+        b = await p.chromium.launch(**({'executable_path': '/opt/pw-browsers/chromium'} if os.path.exists('/opt/pw-browsers/chromium') else {}), args=['--allow-file-access-from-files'])
         # schermata di gara per l'anteprima: Berat, quattro piloti appena partiti (rivali non trasparenti), senza pulsanti
         pg = await b.new_page(viewport={'width': 1200, 'height': 630}, device_scale_factor=1)
         await pg.goto('file://' + os.path.join(ROOT, 'dist', 'index.html') + '?go=race&w=1&r=0&pilot=skenderbeu&bot&seed=7')

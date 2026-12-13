@@ -80,7 +80,7 @@ def reel(clips, top, bottom, out):
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=['--allow-file-access-from-files'])
+        b = await p.chromium.launch(**({'executable_path': '/opt/pw-browsers/chromium'} if os.path.exists('/opt/pw-browsers/chromium') else {}), args=['--allow-file-access-from-files'])
         solo = set(sys.argv[1:])  # 'post' o 'reel' per rifare solo una parte
         if not solo or 'post' in solo:
             # foto profilo: l'icona del gioco, con logo e kart dentro il cerchio di Instagram (.74)

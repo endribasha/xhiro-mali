@@ -18,7 +18,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/opt/pw-browsers/chromium')
+        b = await p.chromium.launch(**({'executable_path': '/opt/pw-browsers/chromium'} if os.path.exists('/opt/pw-browsers/chromium') else {}))
         pg = await b.new_page(viewport={'width': 844, 'height': 390})
         errs = []
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))

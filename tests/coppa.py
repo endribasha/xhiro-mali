@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=['--allow-file-access-from-files'])
+        b = await p.chromium.launch(**({'executable_path': '/opt/pw-browsers/chromium'} if os.path.exists('/opt/pw-browsers/chromium') else {}), args=['--allow-file-access-from-files'])
         pg = await b.new_page(viewport={'width': 844, 'height': 390})
         errs = []
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))

@@ -10,7 +10,7 @@ W, H = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (844, 390)
 js = sys.argv[6] if len(sys.argv) > 6 else None
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=['--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files'])
+        b = await p.chromium.launch(**({'executable_path': '/opt/pw-browsers/chromium'} if os.path.exists('/opt/pw-browsers/chromium') else {}), args=['--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files'])
         pg = await b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=1)
         errs = []
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Equilibrio dei piloti: il pilota automatico corre la gara 3 di alcune città e si misurano tempo e ribaltamenti.
 Uso: python3 tests/bal.py <file.html> <piloti,separati> <mondi,separati> [paralleli]"""
-import asyncio, sys, json, time
+import os, asyncio, sys, json, time
 from playwright.async_api import async_playwright
 html, pids, worlds = sys.argv[1], sys.argv[2].split(','), [int(x) for x in sys.argv[3].split(',')]
 PAR = int(sys.argv[4]) if len(sys.argv) > 4 else 4
@@ -18,7 +18,7 @@ async def run(b, sem, pid, w, out):
         out[(pid, w)] = res; await pg.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=['--allow-file-access-from-files'])
+        b = await p.chromium.launch(**({'executable_path': '/opt/pw-browsers/chromium'} if os.path.exists('/opt/pw-browsers/chromium') else {}), args=['--allow-file-access-from-files'])
         sem = asyncio.Semaphore(PAR); out = {}
         await asyncio.gather(*[run(b, sem, pid, w, out) for pid in pids for w in worlds])
         await b.close()
