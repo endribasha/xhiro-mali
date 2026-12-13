@@ -356,47 +356,47 @@ const upCost=(p,l)=>PROVA?0:Math.round(UPC[l]*(1+Math.max(0,PIL[p].cost)/3500)/1
 const WORLDS=[
  {id:'theth',name:'Theth',desc:"Le Alpi in una mattina d'estate: ponti di legno e capre curiose",cost:0,
   t:{amp:[110,300],wl:[900,260,125],a2:[40,95],a3:[14,42],trend:-.07,maxA:[26,34],surf:0},
-  sky:['#5cb6ff','#9fd8ff','#e6f6ff'],ground:['#8a5a3b','#6e452d'],top:'#86c94e',topD:'#3f8a34',cpu:['teuta','drangue','kostandini']},
+  sky:['#5cb6ff','#9fd8ff','#e6f6ff'],ground:['#8a5a3b','#6e452d'],top:'#86c94e',topD:'#3f8a34'},
  {id:'berat',name:'Berat',desc:'La città delle mille finestre: il pubblico applaude i salti',cost:1500,
   t:{amp:[80,210],wl:[640,200,110],a2:[32,75],a3:[12,36],trend:-.03,maxA:[24,32],surf:0},
-  sky:['#3d9eff','#8fceff','#fff0cf'],ground:['#b0784a','#8a5a36'],top:'#8fd36a',topD:'#5fa648',cpu:['genti','qemali','tereza']},
+  sky:['#3d9eff','#8fceff','#fff0cf'],ground:['#b0784a','#8a5a36'],top:'#8fd36a',topD:'#5fa648'},
  {id:'ksamil',name:'Ksamil',desc:"Mezzogiorno d'agosto: sabbia, pontili e mare turchese",cost:3000,
   t:{amp:[60,160],wl:[950,240,120],a2:[26,62],a3:[10,30],trend:0,maxA:[22,30],surf:2},
-  sky:['#2f9dff','#7fd0ff','#d8f6ff'],ground:['#e0b978','#c99b5c'],top:'#f4dda0',topD:'#d8b86e',cpu:['kulshedra','mamica','shote']},
+  sky:['#2f9dff','#7fd0ff','#d8f6ff'],ground:['#e0b978','#c99b5c'],top:'#f4dda0',topD:'#d8b86e'},
  {id:'shkoder',name:'Shkodër',desc:'Neve sul castello di Rozafa: ghiaccio e ponte di Mesi',cost:5000,
   t:{amp:[100,240],wl:[780,220,120],a2:[32,74],a3:[12,38],trend:-.035,maxA:[24,32],surf:3},
-  sky:['#7d9ccf','#b5c9e6','#eef3fa'],ground:['#7c6a63','#5e4f4a'],top:'#ffffff',topD:'#c7d7ef',cpu:['bukura','babatomor','kulshedra']},
+  sky:['#7d9ccf','#b5c9e6','#eef3fa'],ground:['#7c6a63','#5e4f4a'],top:'#ffffff',topD:'#c7d7ef'},
  {id:'durres',base:'ksamil',fx:'sunset',name:'Durrës',desc:"Tramonto sull'Adriatico: torre veneziana, anfiteatro e porto",cost:6000,
   t:{amp:[70,180],wl:[900,240,120],a2:[28,66],a3:[10,32],trend:-.01,maxA:[22,30],surf:2},
-  sky:['#5a6bb8','#e98a7a','#ffd29a'],ground:['#d9a96c','#b98652'],top:'#f0cf92',topD:'#c99a5e',cpu:['qemali','teuta','boletini']},
+  sky:['#5a6bb8','#e98a7a','#ffd29a'],ground:['#d9a96c','#b98652'],top:'#f0cf92',topD:'#c99a5e'},
  {id:'tirana',base:'berat',fx:'night',name:'Tirana',desc:'La capitale di notte: piazza Skanderbeg, Piramide e luci colorate',cost:7000,
   t:{amp:[70,190],wl:[700,210,110],a2:[30,70],a3:[12,34],trend:-.02,maxA:[24,32],surf:0},
-  sky:['#0f1838','#1d2a5e','#2a3a7a'],ground:['#6b5a52','#544640'],top:'#6fa860',topD:'#3f7044',cpu:['qemali','skenderbeu','nora']},
+  sky:['#0f1838','#1d2a5e','#2a3a7a'],ground:['#6b5a52','#544640'],top:'#6fa860',topD:'#3f7044'},
  {id:'gjirokaster',base:'berat',fx:'rain',name:'Gjirokastër',desc:'Pioggia sulla città di pietra: castello, tetti di lastre e pozzanghere',cost:8000,
   t:{amp:[100,260],wl:[700,220,115],a2:[34,82],a3:[13,40],trend:-.05,maxA:[25,33],surf:0},
-  sky:['#5e6b7a','#7d8996','#9aa6b2'],ground:['#7a7068','#5f5650'],top:'#7fa07a',topD:'#4f6f55',cpu:['alipasha','mamica','kostandini']},
+  sky:['#5e6b7a','#7d8996','#9aa6b2'],ground:['#7a7068','#5f5650'],top:'#7fa07a',topD:'#4f6f55'},
  {id:'kruje',base:'theth',fx:'fog',name:'Krujë',desc:'Nebbia di montagna: il castello di Skënderbeu e il bazar in salita',cost:9000,
   t:{amp:[120,300],wl:[880,250,120],a2:[40,92],a3:[14,42],trend:-.08,maxA:[26,34],surf:0},
-  sky:['#b9c6c8','#d4dcdb','#eef1ee'],ground:['#8a6a4e','#6e533c'],top:'#8fb86a',topD:'#57804a',cpu:['skenderbeu','mamica','drangue']},
+  sky:['#b9c6c8','#d4dcdb','#eef1ee'],ground:['#8a6a4e','#6e533c'],top:'#8fb86a',topD:'#57804a'},
  {id:'vlore',base:'ksamil',fx:'night',name:'Vlorë',desc:'Notte del 28 Nëntori: bandiere, fuochi e la baia di Sazan',cost:10000,
   t:{amp:[60,170],wl:[920,240,120],a2:[26,62],a3:[10,30],trend:0,maxA:[22,30],surf:2},
-  sky:['#0c1430','#1b2858','#2c3d7c'],ground:['#b99a72','#97795a'],top:'#d8c28e',topD:'#a8905e',cpu:['qemali','teuta','shote']},
+  sky:['#0c1430','#1b2858','#2c3d7c'],ground:['#b99a72','#97795a'],top:'#d8c28e',topD:'#a8905e'},
  {id:'pogradec',base:'ksamil',fx:'wind',name:'Pogradec',desc:'Vento sul lago di Ohrid: pioppi, cigni e barche da pesca',cost:11000,
   t:{amp:[70,180],wl:[900,240,120],a2:[28,64],a3:[10,32],trend:-.01,maxA:[22,30],surf:0},
-  sky:['#4a9be8','#8cc8f0','#e2f2f6'],ground:['#9a7a56','#7a5e42'],top:'#8ccf6a',topD:'#589a48',cpu:['zana','genti','tereza']},
+  sky:['#4a9be8','#8cc8f0','#e2f2f6'],ground:['#9a7a56','#7a5e42'],top:'#8ccf6a',topD:'#589a48'},
  {id:'prizren',base:'berat',fx:'autumn',name:'Prizren',desc:"Sera d'autunno sul Bistrica: ponte di pietra, moschea e fortezza",cost:12000,
   t:{amp:[90,230],wl:[680,210,110],a2:[32,76],a3:[12,38],trend:-.04,maxA:[24,32],surf:0},
-  sky:['#5b5aa0','#d08a7a','#f6c886'],ground:['#9a6a44','#7a5234'],top:'#c9a24a',topD:'#946e2e',cpu:['boletini','nora','genti']},
+  sky:['#5b5aa0','#d08a7a','#f6c886'],ground:['#9a6a44','#7a5234'],top:'#c9a24a',topD:'#946e2e'},
  {id:'gumenica',base:'ksamil',fx:'sirocco',name:'Gumenicë',desc:'Scirocco in Çamëria: villaggio in festa, ulivi e il faro di Drepano',cost:13000,
   t:{amp:[70,190],wl:[900,240,120],a2:[28,66],a3:[10,32],trend:-.01,maxA:[22,30],surf:2},
-  sky:['#c9a86a','#e0c48a','#f2e2b8'],ground:['#c9a46c','#a8834e'],top:'#d9c17e',topD:'#ad9356',cpu:['kulshedra','zana','tereza']},
+  sky:['#c9a86a','#e0c48a','#f2e2b8'],ground:['#c9a46c','#a8834e'],top:'#d9c17e',topD:'#ad9356'},
  // le due piste segrete di Xhiro Kart (le sfide): sfondi ricavati dai dipinti di Berat e Pogradec (tools/notte.py)
  {id:'beratnata',base:'berat',fx:'midnight',name:'Berat a mezzanotte',desc:'Luna piena, nebbia sul fiume e le mille finestre accese',cost:14000,
   t:{amp:[80,220],wl:[640,200,110],a2:[34,78],a3:[12,38],trend:-.035,maxA:[25,33],surf:0},
-  sky:['#0a1030','#1a2250','#2c3468'],ground:['#5a4740','#45362f'],top:'#5f8f5a',topD:'#3a5c40',cpu:['ollga','alipasha','qemali']},
+  sky:['#0a1030','#1a2250','#2c3468'],ground:['#5a4740','#45362f'],top:'#5f8f5a',topD:'#3a5c40'},
  {id:'pogradecstuhi',base:'ksamil',fx:'storm',name:'Pogradec nella burrasca',desc:'Il lago in tempesta: onde, lampi e la Kuçedra',cost:15000,
   t:{amp:[80,200],wl:[880,240,120],a2:[30,70],a3:[12,36],trend:-.02,maxA:[24,32],surf:0},
-  sky:['#1e2635','#36435a','#58667c'],ground:['#6a5848','#52443a'],top:'#5e8c5a',topD:'#3a6040',cpu:['kulshedra','drangue','jovanbregu']}];
+  sky:['#1e2635','#36435a','#58667c'],ground:['#6a5848','#52443a'],top:'#5e8c5a',topD:'#3a6040'}];
 const BI=wi=>{const b=WORLDS[wi].base;return b?WORLDS.findIndex(w=>w.id===b):wi};
 const RACE_LEN=[420,480,520];
 // attrito per superficie: 0 prato 1 ghiaccio 2 sabbia 3 neve 4 assi 5 ciottoli
@@ -823,13 +823,17 @@ function startAdventure(wi){mode='adv';buildWorldArt(wi);const seed=Q.get('seed'
  cam.x=car.x;cam.y=car.y;cam.z=1;resetFx();enterPlay();}
 // rivali di una gara: i tre piloti della città; il più forte è quello della gara (come nelle coppe 1 contro 1 di prima).
 // Se uno coincide col tuo pilota, al suo posto corre un altro pilota (sempre lo stesso per quella città).
-function rivalsOf(wi,ri){const L=WORLDS[wi].cpu.slice(),pool=PILOTS.map(p=>p.id).filter(id=>id!==SV.sel&&!L.includes(id));
- for(let i=0;i<L.length;i++)if(L[i]===SV.sel)L[i]=pool[(wi*7+i*5)%pool.length];
- return[L[ri%3],L[(ri+1)%3],L[(ri+2)%3]]}
+// rivali: tre piloti a caso, nuovi a ogni gara. La schermata della coppa li mostra in anteprima e la gara usa proprio quelli;
+// partita la gara, la prossima volta se ne pescano altri. Con ?seed= sono sempre gli stessi (prove e materiale promozionale).
+const rivalsNext={};
+function rnd32(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rivalsOf(wi,ri){const k=wi+'-'+ri,c=rivalsNext[k];if(c&&!c.includes(SV.sel))return c;
+ const r=Q.get('seed')?rnd32(+Q.get('seed')*7919+wi*131+ri*17):Math.random,pool=PILOTS.map(p=>p.id).filter(id=>id!==SV.sel),L=[];
+ while(L.length<3)L.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return rivalsNext[k]=L}
 // gara a 4: tu e tre rivali, nessun urto tra kart e nessun potere: vince chi arriva primo al traguardo
 function startRace(wi,ri){mode='race';buildWorldArt(wi);T=genTrack(wi,90210+wi*1000+ri*37,RACE_LEN[ri],ri+1);
  car=makeCar(SV.sel,lvOf(SV.sel),300);const olv=Math.min(5,wi+ri+(ri===2?1:0)),top=[.6,.72,.84][ri];
- cpus=rivalsOf(wi,ri).map((op,i)=>{const c=makeCar(op,[olv,olv,olv,0],300);c.skill=top-[0,.05,.1][i];return c});
+ cpus=rivalsOf(wi,ri).map((op,i)=>{const c=makeCar(op,[olv,olv,olv,0],300);c.skill=top-[0,.05,.1][i];return c});delete rivalsNext[wi+'-'+ri];
  raceInfo={wi,ri,t:0,done:0,start:3.2,finX:T.len,gk:wi+'-'+ri,crashes:0,fin:[]};run={wi,by:0,tr:0,cpBy:0};
  cam.x=car.x;cam.y=car.y;cam.z=1;resetFx();enterPlay();state='count';raceInfo.cd=3.2}
 const ORD=n=>n+'°';
@@ -1215,7 +1219,7 @@ function worlds(m){wMode=m;$('wTitle').textContent=m==='adv'?'AVVENTURA':'COPPE'
    if(m==='adv')startAdventure(i);else showCup(i)};L.appendChild(b)});
  $('wPor').src=SPR[SV.sel].por;$('wPName').textContent=PIL[SV.sel].name;show('sWorld');if(!L.onwheel)L.onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){L.scrollLeft+=e.deltaY;e.preventDefault()}}}
 $('wPilot').onclick=()=>garage(()=>worlds(wMode),()=>worlds(wMode));$('wBack').onclick=()=>show('sTitle');
-function showCup(wi){cupW=wi;const w=WORLDS[wi];{const bg=typeof BGPAINT!=='undefined'&&BGPAINT[w.id];$('sCup').style.background=bg?`linear-gradient(rgba(14,24,52,.18),rgba(14,24,52,.5)),center 72%/cover no-repeat url(${bg})`:''}$('cTitle').textContent='COPPA DI '+w.name.toUpperCase();$('cSub').textContent='Quattro piloti in pista, vince chi arriva primo. Vinci le tre gare in fila.';
+function showCup(wi){cupW=wi;const w=WORLDS[wi];{const bg=typeof BGPAINT!=='undefined'&&BGPAINT[w.id];$('sCup').style.background=bg?`linear-gradient(rgba(14,24,52,.18),rgba(14,24,52,.5)),center 72%/cover no-repeat url(${bg})`:''}$('cTitle').textContent='COPPA DI '+w.name.toUpperCase();$('cSub').textContent='Quattro piloti in pista, vince chi arriva primo. Vinci le tre gare in fila: i rivali cambiano a ogni gara.';
  $('cList').innerHTML=[0,1,2].map(ri=>{const done=SV.cup[wi]>ri,open=PROVA||SV.cup[wi]>=ri,rv=rivalsOf(wi,ri);return`<button class="panel race${done?' done':''}${open?'':' lock'}" data-r="${ri}"><span class="rn">GARA ${ri+1}</span><span class="rivals">${rv.map((op,i)=>`<img src="${SPR[op].por}" alt="${PIL[op].name}"${i?'':' class="top"'}>`).join('')}</span><span class="rd">${PIL[rv[0]].name} e altri 2</span><span class="rd">${RACE_LEN[ri]} m · ${done?'vinta ✓':open?'da correre':'bloccata'}</span>${SV.gh[wi+'-'+ri]?`<span class="rd">miglior tempo ${SV.gh[wi+'-'+ri].t.toFixed(2)} s</span>`:''}</button>`}).join('');
  $('cPor').src=SPR[SV.sel].por;$('cPName').textContent=PIL[SV.sel].name;$('sCup').dataset.from=1;show('sCup')}
 $('cList').addEventListener('click',e=>{const r=e.target.closest('.race');if(!r)return;const ri=+r.dataset.r;if(!PROVA&&SV.cup[cupW]<ri){toast('Prima vinci la gara precedente');return}AU.pop();startRace(cupW,ri)});
