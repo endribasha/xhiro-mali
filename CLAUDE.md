@@ -2,13 +2,14 @@
 
 Gioco 2D di guida in salita (stile Hill Climb) con gli stessi piloti e le stesse città di **Xhiro Kart** (repository `endribasha/xhiro-kart`). Si gioca nel browser, su telefono in orizzontale e su PC. Lavoriamo in **italiano**; i testi del gioco sono in italiano, i nomi dei piloti in albanese.
 
-Proprietario: Endri Basha. Repository **pubblico** su GitHub: https://github.com/endribasha/xhiro-mali (ramo `main`; dal 13/12/2026, come Xhiro Kart). `promo/` (materiale Instagram) resta fuori da git. Il gioco si pubblica sul sito `endribasha/sito-endribasha` in `public/giochi/xhiromali/` (tutto `dist/`), cioè https://endribasha.com/giochi/xhiromali/ (ultima pubblicazione: 13/12/2026, commit 876eb99 del sito: modalità TV, solo online, pubblicità spente; `PROVA=true`).
+Proprietario: Endri Basha. Repository **pubblico** su GitHub: https://github.com/endribasha/xhiro-mali (ramo `main`; dal 13/12/2026, come Xhiro Kart). `promo/` (materiale Instagram) resta fuori da git. Il gioco si pubblica sul sito `endribasha/sito-endribasha` in `public/giochi/xhiromali/` (tutto `dist/`), cioè https://endribasha.com/giochi/xhiromali/ (ultima pubblicazione: 13/12/2026: modalità TV, italiano e albanese, solo online, pubblicità spente; `PROVA=true`).
 
 ## Come è fatto il repository
 
 Il gioco è **un solo file HTML** (~7,6 MiB, canvas 2D, tutto dentro). Per modificarlo è diviso in sorgente e immagini:
 
 ```
+src/lingua.js           dizionario italiano → albanese e traduttore (L10N)
 src/index.html          il gioco (HTML + CSS + JS) con i segnaposto @FONT:nome@, /*@SPR@*/, /*@BGPAINT@*/, /*@ASSETS@*/
 assets/fonts/           Luckiest Guy e Fredoka (.woff2)
 assets/piloti/          <id>.webp kart di lato, <id>-por.webp ritratto, <id>-hat.webp copricapo
@@ -86,5 +87,6 @@ Playwright: usa il Chromium già installato con `executable_path='/opt/pw-browse
   (con `VR` = riquadro per la vignetta) e con lo schermo diviso `resize` tiene il dpr a 1,25. Telefono muto da 1,5 s: guida il computer (avviso in alto). Fine quando arrivano tutti i giocatori
   o 30 s dopo il primo; classifica `#tvRes` (Invio = rivincita, Esc = lobby), niente premi e niente pubblicità. Prova: `python3 tests/tv.py --peerjs <peerjs>` (server PeerJS locale, 11 controlli).
 - **Fluidità sulle TV** (13/12/2026): quasi tutto il tempo va nel disegnare i pixel, non nel codice (<1 ms a fotogramma). `RS` = scala della risoluzione: 0,6 sulle TV (`ISTV`, dallo user agent), poi `adaptRes` la abbassa ×0,8 ogni 2 s sotto i 45 fps (fino a 0,5; 0,4 sulle TV); canvas al massimo ~2,2 milioni di pixel; con `RS<1` niente vignetta; canvas `alpha:false`. **Telefoni e tablet (`TOUCH`) esclusi**: risoluzione sempre piena come prima (richiesta dell'utente). `?q=1` blocca la piena risoluzione (`?q=.5` ecc. per provare). Il codice TV e il QR compaiono solo quando la TV è registrata sul servizio (`ready`), come in Kart.
+- **Lingue: italiano e albanese** (13/12/2026): `src/lingua.js` (inserito da `build.py` al posto di `/*@SRC:lingua@*/`). Il gioco resta scritto in italiano; `L10N` traduce con un osservatore ogni testo che compare (testi, aria-label, title, alt) usando il dizionario `LD` (testi interi) e le regole `LR` (testi con numeri e nomi), come `00-shell-i18n.js` di Kart. Testi del canvas e testi mandati al telefono: `LT('...')`. Pulsante IT/SQ nel titolo (`#bLang`); lingua salvata in `xhiro-lang` (stessa chiave di Kart), poi `?lang=sq|it`, poi la lingua del browser. **Un testo nuovo va aggiunto anche in `LD` o `LR`.**
 - **Solo online** (13/12/2026): il primo `<script>` blocca il gioco se non è aperto da endribasha.com (o localhost, 127.0.0.1, test con `navigator.webdriver`): una copia salvata o su un altro sito mostra solo «Apri il gioco» con il link al sito. Il doppio clic su `dist/index.html` quindi non basta più per provarlo: usa un server locale (`python3 -m http.server` in `dist/`) o i test. Stesso testo in `xhiro-kart/src/scripts/05-sw.js`.
 - Per le prove: `window.__game` (stato, modalità, distanza, `race`, `tp(frazione, i)` teletrasporta te (i=0) o un rivale (i=1..3)) e i parametri dell'URL `?go=adv|race|garage|worlds|cup&w=&r=&m=`, `?pilot=id`, `?bot` (pilota automatico), `?seed=`, `?warp=N` (simulazione N volte più veloce).

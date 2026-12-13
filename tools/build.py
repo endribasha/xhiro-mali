@@ -22,6 +22,9 @@ src = src.replace('/*@BGPAINT@*/', 'const BGPAINT=' + json.dumps(bg) + ';')
 obj = {os.path.basename(f)[:-5]: uri(f, 'image/webp') for f in sorted(glob.glob(A('oggetti', '*.webp')))}
 src = src.replace('/*@ASSETS@*/', 'const ASSETS=' + json.dumps(obj) + ';')
 # librerie del collegamento TV-telefono (PeerJS 1.5.4 e qrcode-generator 1.4.4, MIT: le stesse di Xhiro Kart)
+# moduli in file a parte (src/<nome>.js), es. le lingue: segnaposto /*@SRC:nome@*/
+for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', '*.js')):
+    src = src.replace(f'/*@SRC:{os.path.basename(f)[:-3]}@*/', open(f, encoding='utf-8').read())
 for f in glob.glob(A('vendor', '*.js')):
     name = os.path.basename(f)[:-3]
     src = src.replace(f'/*@VENDOR:{name}@*/', open(f, encoding='utf-8').read())
