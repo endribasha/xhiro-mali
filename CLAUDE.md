@@ -30,6 +30,7 @@ tests/coppa.py          una coppa intera (tre gare vinte) dall'inizio alla scher
 tests/bal.py            equilibrio dei piloti: il pilota automatico corre la gara 3 e si misurano tempi e ribaltamenti
                         (python3 tests/bal.py $PWD/dist/index.html genti,teuta 0,1,2,3 4: tutti e 18 ci mettono ~17 minuti)
 tests/sandbox.py        il gioco dentro un iframe con sandbox, come nelle pagine di claude.ai
+tests/tv.py             modalità TV: TV + 2 telefoni (app Xhiro Pad di ../xhiro-kart/dist/pad) con un server PeerJS locale
 ```
 
 **Flusso di lavoro**
@@ -77,4 +78,11 @@ Playwright: usa il Chromium già installato con `executable_path='/opt/pw-browse
   Annuncio a schermo intero quando si lascia la fine di una gara (`rrNext`, `rrAgain`, `rrMenu`) o di una corsa in avventura (`oAgain`, `oGar`, `oMenu`): `XAD.brk`. Durante l'annuncio `frame` tiene `dt=0`, `XAD.onHold` sospende `AU.c` e lascia i comandi.
   Banner 320×50 nel titolo (`show('sTitle')` → `XAD.menu`), in basso a destra; con il banner (`.xad-m`) sul telefono spariscono suggerimento e motto e il logo si rimpicciolisce, sul PC il suggerimento si accorcia.
   Prove: `?adsim` (annunci finti), `?adtest`, `?noads`.
+- **Modalità TV** (13/12/2026; pulsante «📺 IN TV» nel titolo, nascosto sui telefoni; `?tv` apre la lobby): modulo `TV` (con `TVR` = gara in corso) prima di `window.__game`.
+  La TV usa lo stesso servizio, lo stesso codice salvato (`xhiro-tvcode`) e lo stesso protocollo di Xhiro Kart (`xhiro-kart/docs/modalita-tv.md`): i telefoni usano l'app **Xhiro Pad** di Kart
+  (il QR punta a `../xhirokart/pad/`; `?padbase=` per le prove). La lobby manda `g:'mali'` e il Pad mostra solo FRENO (bit 1) e GAS (bit 2). Librerie PeerJS e qrcode in `assets/vendor/`
+  (segnaposto `/*@VENDOR:nome@*/`). Fino a 4 telefoni: G1 = `car`, gli altri sono `cpus` con `c.hum=k`; i posti liberi vanno al computer; tutti allo stesso livello `[3,3,3,0]`.
+  Schermo diviso (2: sopra e sotto; 3-4: quattro riquadri, con 3 il quarto è la classifica): `TV.renderSplit` ridisegna la scena per ogni giocatore scambiando `car`, `cpus`, `cam`, `W`, `V`
+  (con `VR` = riquadro per la vignetta) e con lo schermo diviso `resize` tiene il dpr a 1,25. Telefono muto da 1,5 s: guida il computer (avviso in alto). Fine quando arrivano tutti i giocatori
+  o 30 s dopo il primo; classifica `#tvRes` (Invio = rivincita, Esc = lobby), niente premi e niente pubblicità. Prova: `python3 tests/tv.py --peerjs <peerjs>` (server PeerJS locale, 11 controlli).
 - Per le prove: `window.__game` (stato, modalità, distanza, `race`, `tp(frazione, i)` teletrasporta te (i=0) o un rivale (i=1..3)) e i parametri dell'URL `?go=adv|race|garage|worlds|cup&w=&r=&m=`, `?pilot=id`, `?bot` (pilota automatico), `?seed=`, `?warp=N` (simulazione N volte più veloce).

@@ -21,6 +21,10 @@ bg = {os.path.basename(f)[:-5]: uri(f, 'image/webp') for f in sorted(glob.glob(A
 src = src.replace('/*@BGPAINT@*/', 'const BGPAINT=' + json.dumps(bg) + ';')
 obj = {os.path.basename(f)[:-5]: uri(f, 'image/webp') for f in sorted(glob.glob(A('oggetti', '*.webp')))}
 src = src.replace('/*@ASSETS@*/', 'const ASSETS=' + json.dumps(obj) + ';')
+# librerie del collegamento TV-telefono (PeerJS 1.5.4 e qrcode-generator 1.4.4, MIT: le stesse di Xhiro Kart)
+for f in glob.glob(A('vendor', '*.js')):
+    name = os.path.basename(f)[:-3]
+    src = src.replace(f'/*@VENDOR:{name}@*/', open(f, encoding='utf-8').read())
 assert '@FONT:' not in src and '/*@' not in src
 os.makedirs(os.path.join(ROOT, 'dist'), exist_ok=True)
 open(os.path.join(ROOT, 'dist', 'index.html'), 'w', encoding='utf-8').write(src)
