@@ -2,7 +2,7 @@
 
 Gioco 2D di guida in salita (stile Hill Climb) con gli stessi piloti e le stesse città di **Xhiro Kart** (repository `endribasha/xhiro-kart`). Si gioca nel browser, su telefono in orizzontale e su PC. Lavoriamo in **italiano**; i testi del gioco sono in italiano, i nomi dei piloti in albanese.
 
-Proprietario: Endri Basha. Il repository vive solo in locale (nessun remote). Il gioco si pubblica sul sito `endribasha/sito-endribasha` in `public/giochi/xhiromali/` (tutto `dist/`), cioè https://endribasha.com/giochi/xhiromali/.
+Proprietario: Endri Basha. Il repository vive solo in locale (nessun remote): l'utente ha chiesto di renderlo pubblico su GitHub come Xhiro Kart (`endribasha/xhiro-mali`, da creare sul suo account; poi `git remote add origin` e push di `main`). Il gioco si pubblica sul sito `endribasha/sito-endribasha` in `public/giochi/xhiromali/` (tutto `dist/`), cioè https://endribasha.com/giochi/xhiromali/ (ultima pubblicazione: 13/12/2026, commit bee3b9a del sito: rivali a caso e modulo pubblicità spento; `PROVA=true`).
 
 ## Come è fatto il repository
 
