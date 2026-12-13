@@ -1,0 +1,58 @@
+# Xhiro Mali · istruzioni per Claude Code
+
+Gioco 2D di guida in salita (stile Hill Climb) con gli stessi piloti e le stesse città di **Xhiro Kart** (repository `endribasha/xhiro-kart`). Si gioca nel browser, su telefono in orizzontale e su PC. Lavoriamo in **italiano**; i testi del gioco sono in italiano, i nomi dei piloti in albanese.
+
+Proprietario: Endri Basha. Il gioco non è ancora pubblicato: il repository vive solo in locale (nessun remote). Il sito è `endribasha/sito-endribasha`.
+
+## Come è fatto il repository
+
+Il gioco è **un solo file HTML** (~7,6 MiB, canvas 2D, tutto dentro). Per modificarlo è diviso in sorgente e immagini:
+
+```
+src/index.html          il gioco (HTML + CSS + JS) con i segnaposto @FONT:nome@, /*@SPR@*/, /*@BGPAINT@*/, /*@ASSETS@*/
+assets/fonts/           Luckiest Guy e Fredoka (.woff2)
+assets/piloti/          <id>.webp kart di lato, <id>-por.webp ritratto, <id>-hat.webp copricapo
+assets/piloti.json      misure degli sprite (vedi tools/sprites.py); piloti-orig.json = sprite del gioco originale
+assets/sfondi/          i dipinti delle città (<id mondo>.webp)
+assets/oggetti/         oggetti disegnati (98 .webp)
+tools/build.py          ricompone dist/index.html
+tools/split.py          il contrario: da un HTML intero ricrea src/ e assets/
+tools/side.py           fotografa di lato i kart 3D di Xhiro Kart (serve ../xhiro-kart con dist/ costruito)
+tools/hats.py           ritaglia i copricapi dai rendering laterali (regole di colore per pilota)
+tools/sprites.py        dai rendering laterali scrive assets/piloti/ e assets/piloti.json
+tools/notte.py          sfondi delle due piste sfida (Berat a mezzanotte, Pogradec nella burrasca)
+tests/shot.py           screenshot di una schermata, con errori JS
+tests/coppa.py          una coppa intera (tre gare vinte) dall'inizio alla schermata delle coppe
+tests/bal.py            equilibrio dei piloti: il pilota automatico corre la gara 3 e si misurano tempi e ribaltamenti
+```
+
+**Flusso di lavoro**
+1. Modifica `src/index.html` (o gli asset).
+2. `python3 tools/build.py` → `dist/index.html`.
+3. Prova: `python3 tests/shot.py nome "go=race&w=1&r=0&pilot=genti" 5` (screenshot in `tests/out/`, ignorata da git) e `python3 tests/coppa.py`.
+4. Guarda gli screenshot prima di dire che una modifica grafica è fatta.
+
+Se l'utente porta un HTML intero modificato altrove: `python3 tools/split.py file.html`, poi `git diff`.
+
+Per rifare gli sprite di un pilota dai kart di Xhiro Kart: `python3 tools/side.py genti` → `python3 tools/hats.py side` → `python3 tools/sprites.py side` → `python3 tools/build.py`.
+
+Playwright: usa il Chromium già installato con `executable_path='/opt/pw-browsers/chromium'` (non fare `playwright install`).
+
+## Regole
+
+- **Limite di peso: 25 MiB** per file (Cloudflare). Oggi `dist/index.html` pesa 7,6 MiB.
+- **Pubblicare sul sito solo con l'ok esplicito dell'utente.**
+- Modelli e immagini: solo dell'utente (i kart di Xhiro Kart, i dipinti già nel gioco) o disegnati nel codice. Niente personaggi o marchi protetti.
+- Niente chiavi API in chat o nel repository. Generazioni a pagamento (Higgsfield): stimare i crediti e chiedere conferma prima.
+
+## Cose da sapere sul codice (src/index.html)
+
+- Mondo con y verso il basso, 40 px = 1 m (`PXM`). Fisica a passo fisso (`STEP=1/120`, `SUB=4`). Auto = telaio rigido + 2 ruote a molla; se il cerchio della testa tocca terra il pilota si ribalta ("RRËZOHESH!").
+- `PILOTS` (18, nello stesso ordine di Xhiro Kart): `id, name, prof, st[velocità, spinta, aderenza, peso], cost, hat, col` (Baba Tomor anche `special:'sled'`). `PIL[id]` per id.
+- `SPR[id]` = sprite: `{img, por, w, h, k, wh, hd, hull, bot, hat, hatimg}`. Le ruote vengono ritagliate dallo sprite e disegnate mentre girano; Baba Tomor ha la slitta (ruote nascoste).
+- `WORLDS` (14): le 12 città di Xhiro Kart più le due piste sfida. Le città extra riusano il terreno di una base (`base:'berat'` ecc., `BI(wi)` dà l'indice della base) e hanno un proprio dipinto e un proprio meteo (`fx`: night, midnight, rain, storm, fog, wind, sunset, autumn, sirocco), disegnato da `drawFX`. `cpu:[...]` = i tre rivali della coppa di quella città.
+- Modalità: **AVVENTURA** (strada senza fine, il caffè è il carburante) e **COPPE** (per città, 3 gare da `RACE_LEN=[420,480,520]` m).
+- **Gara a 4 piloti**: `startRace(wi,ri)` crea `car` (tu) e `cpus` (3 rivali da `rivalsOf`, guidati da `aiInput(c, skill)`). Non si urtano: sono disegnati semitrasparenti con il ritratto sopra la testa. `standings()` = classifica (prima chi è arrivato, poi per distanza). `finishRace()` dà il premio per posizione; per passare alla gara dopo bisogna arrivare primi.
+- Salvataggio in localStorage `xhiro-mali-v1`: `SV={by, own, lv, sel, wo, best, cup, gh, mus, snd, runs}`.
+- `PROVA=true` apre tutti i piloti e le città e rende gratis i potenziamenti, finché l'utente non fissa le regole.
+- Per le prove: `window.__game` (stato, modalità, distanza, `race`, `tp(frazione, i)` teletrasporta te (i=0) o un rivale (i=1..3)) e i parametri dell'URL `?go=adv|race|garage|worlds|cup&w=&r=&m=`, `?pilot=id`, `?bot` (pilota automatico), `?seed=`, `?warp=N` (simulazione N volte più veloce).

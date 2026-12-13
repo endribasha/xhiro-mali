@@ -1,13 +1,19 @@
 """Fotografa di fianco (camera ortogonale) i kart di Xhiro Kart e ricava i dati per Xhiro Mali.
-Uso: python3 side.py [id,id,...]   -> side/<id>.png (RGBA), side/<id>-por.png, side/<id>.json
+Uso: python3 tools/side.py [id,id,...]   -> side/<id>.png (RGBA), side/<id>-kpor.png (ritratto del menu di Kart), side/<id>.json
+Variabili: SIDE = cartella di uscita (predefinita: side/ nel repository, ignorata da git),
+           XK = cartella di Xhiro Kart (predefinita: ../xhiro-kart, con dist/index.html costruito)
 """
 import asyncio, base64, io, sys, json, re, os
 import numpy as np
 from playwright.async_api import async_playwright
 from PIL import Image
-OUT = '/tmp/claude-0/s/671134871394/scratchpad/mali/side/'
-GAME = '/home/user/xhiro-kart/dist/index.html'
-src = open('/home/user/xhiro-kart/src/scripts/04-game.js', encoding='utf-8').read()
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# cartella di uscita (non va nel repository) e copia locale di Xhiro Kart, con dist/ già costruito
+OUT = os.environ.get('SIDE', os.path.join(ROOT, 'side')).rstrip('/') + '/'
+os.makedirs(OUT, exist_ok=True)
+KART = os.environ.get('XK', os.path.join(os.path.dirname(ROOT), 'xhiro-kart'))
+GAME = os.path.join(KART, 'dist', 'index.html')
+src = open(os.path.join(KART, 'src', 'scripts', '04-game.js'), encoding='utf-8').read()
 pm = re.search(r'const portraitMarks=\{(.*?)\};', src, re.S).group(1)
 PM = {k: [float(x) for x in v.split(',')] for k, v in re.findall(r'(\w+):\[([^\]]*)\]', pm)}
 W = 2080; HS = 2.6; PW = 320
