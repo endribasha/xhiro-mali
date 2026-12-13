@@ -24,6 +24,7 @@ tools/notte.py          sfondi delle due piste sfida: oggi sono dipinti con Higg
                         lo script è il vecchio metodo a filtri e parte solo con --sovrascrivi
 tools/web.py            icone, manifest e anteprima dei link (og.jpg) in web/; build.py li copia in dist/
 tools/promo.py          materiale per Instagram dal gioco vero (promo/, ignorata da git): foto profilo, 6 post, storia, 2 reel
+                        (i reel sono ripresi fotogramma per fotogramma con un orologio virtuale; `promo.py post` o `promo.py reel` rifà una parte sola)
 tests/shot.py           screenshot di una schermata, con errori JS
 tests/coppa.py          una coppa intera (tre gare vinte) dall'inizio alla schermata delle coppe
 tests/bal.py            equilibrio dei piloti: il pilota automatico corre la gara 3 e si misurano tempi e ribaltamenti
