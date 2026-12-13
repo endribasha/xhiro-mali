@@ -2,7 +2,7 @@
 
 Gioco 2D di guida in salita (stile Hill Climb) con gli stessi piloti e le stesse città di **Xhiro Kart** (repository `endribasha/xhiro-kart`). Si gioca nel browser, su telefono in orizzontale e su PC. Lavoriamo in **italiano**; i testi del gioco sono in italiano, i nomi dei piloti in albanese.
 
-Proprietario: Endri Basha. Il gioco non è ancora pubblicato: il repository vive solo in locale (nessun remote). Il sito è `endribasha/sito-endribasha`.
+Proprietario: Endri Basha. Il repository vive solo in locale (nessun remote). Il gioco si pubblica sul sito `endribasha/sito-endribasha` in `public/giochi/xhiromali/` (tutto `dist/`), cioè https://endribasha.com/giochi/xhiromali/.
 
 ## Come è fatto il repository
 
@@ -22,6 +22,8 @@ tools/hats.py           ritaglia i copricapi dai rendering laterali (regole di c
 tools/sprites.py        dai rendering laterali scrive assets/piloti/ e assets/piloti.json
 tools/notte.py          sfondi delle due piste sfida: oggi sono dipinti con Higgsfield (prompt in cima al file);
                         lo script è il vecchio metodo a filtri e parte solo con --sovrascrivi
+tools/web.py            icone, manifest e anteprima dei link (og.jpg) in web/; build.py li copia in dist/
+tools/promo.py          materiale per Instagram dal gioco vero (promo/, ignorata da git): foto profilo, 6 post, storia, 2 reel
 tests/shot.py           screenshot di una schermata, con errori JS
 tests/coppa.py          una coppa intera (tre gare vinte) dall'inizio alla schermata delle coppe
 tests/bal.py            equilibrio dei piloti: il pilota automatico corre la gara 3 e si misurano tempi e ribaltamenti
@@ -58,6 +60,12 @@ Playwright: usa il Chromium già installato con `executable_path='/opt/pw-browse
   `SPMIN=.87` dà ai piloti più pesanti la spinta per salire da fermi i pendii più ripidi delle gare (31,8° a Theth, gara 3).
   Un kart impennato sulla coda e fermo per 2,2 s conta come ribaltamento (`upsideCheck`); in gara, se resti fermo in salita, compare un consiglio.
   La slitta di Baba Tomor appoggia al 12% e all'88% dei pattini e ha presa 0,8 fuori da neve e ghiaccio (1,25 sulla neve).
+- **Controllo in aria** (`AIRW, AIRK, AIRC, AIRF`): gas e freno portano la rotazione a una velocità costante `airW` (rad/s, dal pilota) con prontezza `airK`;
+  il pedale opposto frena la rotazione 1,8 volte più in fretta; a pedali lasciati la rotazione si spegne (3,5/s). Giro completo ~1,2-1,8 s secondo il pilota.
+  Con questo controllo il pilota automatico si ribalta 9 volte invece di 31 nella prova `tests/bal.py` (tutti e 18, gara 3, 4 città).
+- **Sgommata** (`spinFx`, tabella `SPIN` per superficie): le gomme tengono quasi sempre, quindi l'effetto si basa su `wl.fu` (quanto la gomma è vicina al limite di
+  aderenza, da `stepCar`) e sullo slittamento vero `wl.sl` (ghiaccio, slitta). Zolle che ricadono sul terreno, sbuffi di polvere (`puffImg`), segni sul bordo
+  del terreno (`T.MK`), ruota disegnata che gira a vuoto o si blocca (`wl.vr`), rumore filtrato (`AU.skid`). Al via di una gara, gas premuto = sgommata da fermo (`car.rev`).
 - `SPR[id]` = sprite: `{img, por, w, h, k, wh, hd, hull, bot, hat, hatimg}`. Le ruote vengono ritagliate dallo sprite e disegnate mentre girano; Baba Tomor ha la slitta (ruote nascoste).
 - `WORLDS` (14): le 12 città di Xhiro Kart più le due piste sfida. Le città extra riusano il terreno di una base (`base:'berat'` ecc., `BI(wi)` dà l'indice della base) e hanno un proprio dipinto e un proprio meteo (`fx`: night, midnight, rain, storm, fog, wind, sunset, autumn, sirocco), disegnato da `drawFX`. `cpu:[...]` = i tre rivali della coppa di quella città.
 - Modalità: **AVVENTURA** (strada senza fine, il caffè è il carburante) e **COPPE** (per città, 3 gare da `RACE_LEN=[420,480,520]` m).

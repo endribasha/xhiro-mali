@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Costruisce dist/index.html (un solo file, tutto incluso) da src/index.html + assets/.
+"""Costruisce dist/index.html (un solo file, tutto incluso) da src/index.html + assets/, e copia in dist/ i file di web/.
 Uso: python3 tools/build.py"""
 import base64, json, os, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,4 +24,8 @@ src = src.replace('/*@ASSETS@*/', 'const ASSETS=' + json.dumps(obj) + ';')
 assert '@FONT:' not in src and '/*@' not in src
 os.makedirs(os.path.join(ROOT, 'dist'), exist_ok=True)
 open(os.path.join(ROOT, 'dist', 'index.html'), 'w', encoding='utf-8').write(src)
+# file che accompagnano il gioco sul sito: icone, manifest, anteprima dei link (vedi tools/web.py)
+import shutil
+for f in glob.glob(os.path.join(ROOT, 'web', '*')):
+    if not os.path.basename(f).startswith('_'): shutil.copy(f, os.path.join(ROOT, 'dist', os.path.basename(f)))
 print('dist/index.html', round(len(src.encode()) / 1048576, 2), 'MiB')
