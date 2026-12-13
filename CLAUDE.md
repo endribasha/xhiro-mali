@@ -73,4 +73,8 @@ Playwright: usa il Chromium già installato con `executable_path='/opt/pw-browse
 - **Gara a 4 piloti**: `startRace(wi,ri)` crea `car` (tu) e `cpus` (3 rivali da `rivalsOf`, guidati da `aiInput(c, skill)`). Non si urtano: sono disegnati semitrasparenti con il ritratto sopra la testa. `standings()` = classifica (prima chi è arrivato, poi per distanza). `finishRace()` dà il premio per posizione; per passare alla gara dopo bisogna arrivare primi.
 - Salvataggio in localStorage `xhiro-mali-v1`: `SV={by, own, lv, sel, wo, best, cup, gh, mus, snd, runs}`.
 - `PROVA=true` apre tutti i piloti e le città e rende gratis i potenziamenti, finché l'utente non fissa le regole.
+- **Pubblicità Google AdSense** (13/12/2026, spenta finché non c'è l'ID): modulo `XAD` nel primo `<script>`, stesso testo di `xhiro-kart/src/scripts/06-ads.js` (se lo cambi, cambialo in tutti e due; guida in `xhiro-kart/docs/pubblicita.md`).
+  Annuncio a schermo intero quando si lascia la fine di una gara (`rrNext`, `rrAgain`, `rrMenu`) o di una corsa in avventura (`oAgain`, `oGar`, `oMenu`): `XAD.brk`. Durante l'annuncio `frame` tiene `dt=0`, `XAD.onHold` sospende `AU.c` e lascia i comandi.
+  Banner 320×50 nel titolo (`show('sTitle')` → `XAD.menu`), in basso a destra; con il banner (`.xad-m`) sul telefono spariscono suggerimento e motto e il logo si rimpicciolisce, sul PC il suggerimento si accorcia.
+  Prove: `?adsim` (annunci finti), `?adtest`, `?noads`.
 - Per le prove: `window.__game` (stato, modalità, distanza, `race`, `tp(frazione, i)` teletrasporta te (i=0) o un rivale (i=1..3)) e i parametri dell'URL `?go=adv|race|garage|worlds|cup&w=&r=&m=`, `?pilot=id`, `?bot` (pilota automatico), `?seed=`, `?warp=N` (simulazione N volte più veloce).

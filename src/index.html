@@ -84,6 +84,11 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
 .pcard .pg{font-family:var(--lg);font-size:calc(var(--u)*3.6);background:var(--sun);border:calc(var(--u)*.6) solid var(--ink);border-radius:999px;padding:calc(var(--u)*1.4) calc(var(--u)*2.6) calc(var(--u)*.8)}
 .row{display:flex;gap:calc(var(--u)*3.6);margin-top:calc(var(--u)*5);flex-wrap:wrap;justify-content:center;align-items:center}
 .hint{font-weight:700;font-size:calc(var(--u)*3.6);color:#fff;-webkit-text-stroke:calc(var(--u)*.7) var(--ink);paint-order:stroke fill;margin:auto 0 0}
+/* banner del menu (pubblicità): sul PC il suggerimento si accorcia, sul telefono sparisce */
+.xad-m #sTitle .hph{display:none}.xad-m #sTitle .hint::first-letter{text-transform:uppercase}
+@media (pointer:coarse){.xad-m #sTitle .hint{display:none}}
+/* schermi bassi (telefono in orizzontale): logo un po' più piccolo e niente motto, così i pulsanti salgono e il banner sta in basso a destra lontano da loro */
+@media (max-height:520px){.xad-m #sTitle .tag{display:none}.xad-m #sTitle .logo .l1{font-size:calc(var(--u)*17)}.xad-m #sTitle .logo .l2{font-size:calc(var(--u)*13.2);margin-left:calc(var(--u)*12.8)}}
 .panel{background:var(--lime);border:calc(var(--u)*.9) solid var(--ink);border-radius:calc(var(--u)*5);box-shadow:0 calc(var(--u)*1.4) 0 var(--ink),0 calc(var(--u)*3) calc(var(--u)*6) rgba(40,30,90,.35)}
 .h1{font-family:var(--lg);font-size:calc(var(--u)*11);line-height:1;color:#fff;-webkit-text-stroke:calc(var(--u)*1.5) var(--ink);paint-order:stroke fill;text-shadow:0 calc(var(--u)*1.2) 0 var(--red);margin:0;text-align:center}
 .h1.y{color:var(--sun)}
@@ -249,7 +254,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
    <button class="pcard" id="tPilot" aria-label="Cambia pilota nel garage"><img id="tPor" alt=""><span class="pt"><b id="tName"></b><small id="tProf"></small></span><span class="pg">GARAGE</span></button>
    <button class="ico arr" id="tNext" aria-label="Pilota successivo"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div class="row" style="margin-top:calc(var(--u)*3.4)"><button class="btn y" id="bAdv">AVVENTURA</button><button class="btn r" id="bCup">COPPE<span class="badge">4 PILOTI</span></button></div>
-  <p class="hint">Telefono in orizzontale · su PC frecce, A/D o W/S · P pausa · M musica</p>
+  <p class="hint"><span class="hph">Telefono in orizzontale · su PC </span>frecce, A/D o W/S · P pausa · M musica</p>
 </div>
 
 <div id="sGarage" class="screen off">
@@ -299,6 +304,146 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
 <div id="count" class="count off"></div>
 <div id="toast" class="toast"></div>
 <div class="rotate" id="rotate"><svg viewBox="0 0 64 64"><rect x="18" y="6" width="28" height="52" rx="6" fill="none" stroke="#FFC93C" stroke-width="5"/><circle cx="32" cy="50" r="3" fill="#FFC93C"/></svg>Gira il telefono<br>in orizzontale</div>
+<script>
+/* ===== Pubblicità Google AdSense =====
+   Lo stesso modulo è in Xhiro Kart (src/scripts/06-ads.js) e in Xhiro Mali (src/index.html): se lo cambi, cambialo in tutti e due.
+   Spente finché ADS.client è vuoto. Si accendono solo sul sito (endribasha.com) o con ?adtest.
+   - XAD.brk(nome): pubblicità a schermo intero quando il giocatore lascia i risultati di una gara
+     (H5 Games Ads, Ad Placement API, tipo 'next'). Decide Google se mostrarla; tra due passano almeno ADS.freq.
+   - XAD.menu(schermata, altri, ordine): banner 320x50 nel menù, in basso (ordine dei posti da provare: r destra, l sinistra, c centro),
+     ad almeno 36 px da pulsanti e comandi e 8 px dai testi della schermata (e dagli elementi del selettore "altri", fuori dalla schermata).
+     Se non c'è posto, o se qualcosa lo copre, non compare e non viene chiesto a Google. Con il banner acceso <html> ha la classe xad-m.
+   - Mentre la pubblicità copre lo schermo XAD.hold è vero e XAD.onHold(true/false) ferma il gioco e lo fa tacere.
+   - XAD.privacy(): riapre la scelta sul consenso (cookie pubblicitari) del messaggio di Google.
+   Spente anche sui televisori e sulle console (col telecomando si rischiano clic per sbaglio sugli annunci).
+   URL: ?noads spente · ?adtest modalità di prova di Google · ?adsim pubblicità finte, per provare il gioco senza rete */
+(function () {
+  var ADS = { client: '', menuSlot: '', freq: '45s' };   // client: 'ca-pub-…' dell'account AdSense · menuSlot: id dell'unità display 320x50
+  var Q = new URLSearchParams(location.search), test = Q.has('adtest'), sim = Q.has('adsim');
+  var tv = /SmartTV|SMART-TV|Tizen|Web0S|webOS|NetCast|BRAVIA|HbbTV|\bAFT[A-Z]|Android ?TV|GoogleTV|CrKey|Roku|VIDAA|Hisense|NETTV|PhilipsTV|Large Screen|AppleTV|Xbox|PlayStation|Nintendo/i.test(navigator.userAgent);
+  var on = !Q.has('noads') && !tv && (sim || (!!ADS.client && (test || /(^|\.)endribasha\.com$/.test(location.hostname))));
+  var X = window.XAD = { on: on, banner: on && (sim || !!ADS.menuSlot), hold: false, onHold: null, label: 'Annunci pubblicitari', log: [] };   // Google ammette solo "Annunci pubblicitari" o "Link sponsorizzati"
+  var loaded = false, ready = false, busy = false, snd = true, boxes = [], dog = 0;
+  window.adsbygoogle = window.adsbygoogle || [];
+  function push(o) { try { window.adsbygoogle.push(o); } catch (e) {} }
+  if (typeof window.adBreak !== 'function') window.adBreak = window.adConfig = push;   // come nell'esempio di Google
+  if (on) {
+    var st = document.createElement('style');
+    st.textContent = '.xad{position:fixed;z-index:30;display:none;line-height:0;pointer-events:auto}' +
+      '.xad small{display:block;font:700 10px/12px system-ui,-apple-system,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9);-webkit-text-stroke:0;letter-spacing:.06em;text-transform:uppercase;margin:0 0 2px 2px}' +
+      '.xad ins,.xad .xad-sim{display:block;width:320px;height:50px}' +
+      '.xad .xad-sim{box-sizing:border-box;border:2px dashed #fff;background:rgba(0,0,0,.4);color:#fff;font:700 13px/46px system-ui,sans-serif;text-align:center}' +
+      '.xad-over{position:fixed;inset:0;z-index:2147483000;background:#202124;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:700 22px system-ui,sans-serif}' +
+      '.xad-over button{font:700 16px system-ui,sans-serif;padding:10px 24px;border-radius:20px;border:0;background:#fff;color:#202124;cursor:pointer}';
+    document.head.appendChild(st);
+  }
+  function hold(v) {
+    if (X.hold === v) return;
+    X.hold = v; X.log.push((v ? 'ferma ' : 'riparte ') + Math.round(performance.now()));
+    clearTimeout(dog); if (v) dog = setTimeout(function () { hold(false); }, 120000);   // il gioco non resta mai fermo per sempre
+    try { X.onHold && X.onHold(v); } catch (e) {}
+  }
+  X.load = function () {
+    if (loaded || !on || sim) return;
+    loaded = true;
+    var s = document.createElement('script'); s.async = true; s.crossOrigin = 'anonymous';
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADS.client);
+    s.setAttribute('data-ad-frequency-hint', ADS.freq);
+    if (test) s.setAttribute('data-adbreak-test', 'on');
+    document.head.appendChild(s);
+    window.adConfig({ preloadAdBreaks: 'on', sound: snd ? 'on' : 'off', onReady: function () { ready = true; } });
+  };
+  X.privacy = function () {   // riapre il messaggio del consenso di Google ("Impostazioni privacy e cookie"); senza, l'informativa del sito
+    var f = window.googlefc;
+    if (loaded && f && f.callbackQueue) f.callbackQueue.push(function () { f.showRevocationMessage(); });
+    else open('https://endribasha.com/privacy/', '_blank', 'noopener');
+  };
+  X.sound = function (v) { snd = !!v; if (loaded) window.adConfig({ sound: snd ? 'on' : 'off' }); };
+  X.brk = function (name) {
+    if (!on || busy || X.hold) return;
+    X.log.push('pausa ' + name);
+    if (sim) return fake(name);
+    X.load();
+    if (!ready) return;   // finché Google non è pronto non si chiede niente: nessuna pubblicità in ritardo, a gara già partita
+    busy = true;
+    window.adBreak({ type: 'next', name: name,
+      beforeAd: function () { hold(true); },
+      afterAd: function () { hold(false); },
+      adBreakDone: function (i) { busy = false; hold(false); X.log.push('fine ' + (i && i.breakStatus)); } });
+  };
+  function fake(name) {   // ?adsim: come una vera, ma finta e senza rete (si chiude da sola dopo 4 s)
+    busy = true;
+    setTimeout(function () {
+      hold(true);
+      var o = document.createElement('div'); o.className = 'xad-over';
+      o.innerHTML = '<div>PUBBLICITÀ DI PROVA</div><div style="font-size:15px;opacity:.7">' + name + '</div><button type="button">Chiudi</button>';
+      document.body.appendChild(o);
+      var end = function () { if (!o.parentNode) return; o.remove(); hold(false); busy = false; X.log.push('fine viewed'); };
+      o.querySelector('button').onclick = end; setTimeout(end, 4000);
+    }, 120);
+  }
+  X.menu = function (scr, extra, order) {
+    if (!on || !scr) return;
+    X.load();
+    if (!X.banner) return;
+    document.documentElement.classList.add('xad-m');   // il gioco può fare spazio al banner (CSS .xad-m ...)
+    var box = scr.querySelector('.xad');
+    if (!box) {
+      box = document.createElement('div'); box.className = 'xad';
+      box.innerHTML = '<small>' + X.label + '</small>' + (sim ? '<div class="xad-sim">banner 320×50</div>' :
+        '<ins class="adsbygoogle" style="display:inline-block;width:320px;height:50px" data-ad-client="' + ADS.client +
+        '" data-ad-slot="' + ADS.menuSlot + '"' + (test ? ' data-adtest="on"' : '') + '></ins>');
+      box.xs = scr; box.xa = extra || ''; box.xo = order || 'rlc';
+      scr.appendChild(box); boxes.push(box);
+    }
+    clearTimeout(box.xt); box.xt = setTimeout(function () { fit(box, 0); }, 400);   // dopo le dissolvenze
+  };
+  function vis(e) {
+    if (e.checkVisibility) return e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    var s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden' && s.opacity !== '0';
+  }
+  var HARD = 'button,a,input,select,textarea,img,svg,canvas,video,[role=button],[onclick],[tabindex]';
+  function obstacles(box) {   // [rettangolo, distanza minima]: 36 px dai comandi (niente clic per sbaglio), 8 px dai testi
+    var out = [], rg = document.createRange(), n,
+      tw = document.createTreeWalker(box.xs, 5, { acceptNode: function (x) { return x === box ? 2 : 1; } });
+    while ((n = tw.nextNode())) {
+      if (n.nodeType === 1) { if (n.matches(HARD) && vis(n)) out.push([n.getBoundingClientRect(), 36]); }
+      else if (/\S/.test(n.data) && n.parentElement && vis(n.parentElement)) {
+        rg.selectNodeContents(n); [].forEach.call(rg.getClientRects(), function (r) { out.push([r, 8]); });
+      }
+    }
+    if (box.xa) [].forEach.call(document.querySelectorAll(box.xa), function (e) { if (!box.contains(e) && vis(e)) out.push([e.getBoundingClientRect(), 36]); });
+    var W = innerWidth, H = innerHeight;
+    return out.filter(function (o) { var r = o[0]; return r.width > 1 && r.height > 1 && r.bottom > 0 && r.right > 0 && r.top < H && r.left < W; });
+  }
+  function fit(box, k) {
+    var cs = getComputedStyle(box.xs);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return;
+    if (+cs.opacity < 0.99 && k < 15) { box.xt = setTimeout(function () { fit(box, k + 1); }, 150); return; }   // la schermata sta ancora comparendo
+    box.style.display = 'block';
+    var W = innerWidth, H = innerHeight, bw = box.offsetWidth, bh = box.offsetHeight, m = 12, y = H - bh - m;
+    var xs = { c: (W - bw) / 2, r: W - bw - m, l: m }, obs = obstacles(box);
+    for (var i = 0; i < box.xo.length; i++) {
+      var x = xs[box.xo[i]];
+      if (x === undefined || x < m - 1) continue;
+      var free = obs.every(function (o) { var r = o[0], c = o[1]; return r.right <= x - c || r.left >= x + bw + c || r.bottom <= y - c || r.top >= y + bh + c; });
+      if (!free) continue;
+      box.style.left = Math.round(x) + 'px'; box.style.top = Math.round(y) + 'px';
+      var top = document.elementFromPoint(x + bw / 2, y + bh / 2);
+      if (!top || !box.contains(top)) {   // coperto (es. "gira il telefono"): niente annuncio nascosto, si riprova dopo
+        box.style.display = 'none'; X.log.push('banner coperto');
+        if (k < 30) box.xt = setTimeout(function () { fit(box, k + 1); }, 1500);
+        return;
+      }
+      X.log.push('banner ' + box.xo[i]);
+      if (!box.xr && !sim) { box.xr = 1; push({}); }
+      return;
+    }
+    box.style.display = 'none'; X.log.push('banner nascosto');
+  }
+  addEventListener('resize', function () { boxes.forEach(function (b) { clearTimeout(b.xt); b.xt = setTimeout(function () { fit(b, 0); }, 250); }); });
+})();
+</script>
 <script>
 /*@SPR@*/
 const BGRIDGE={"theth": [250, 257, 260, 341, 342, 351, 349, 344, 330, 330, 311, 284, 274, 277, 284, 281, 274, 269, 264, 241, 243, 249, 255, 270, 263, 262, 277, 295, 297, 292, 297, 304, 309, 306, 315, 328, 521, 528, 528, 324, 321, 422, 428, 536, 536, 293, 288, 294, 295, 510, 515, 517, 518, 520, 526, 533, 556, 558, 558, 560, 324, 304, 295, 277, 229, 229, 232, 236, 239, 242, 243, 249, 252, 253, 255, 257, 258, 260, 261, 261, 255, 256, 577, 577, 575, 576, 580, 243, 247, 396, 396, 392, 376, 367, 370, 370, 371, 372, 364, 232, 217, 198, 199, 209, 206, 202, 209, 210, 203, 183, 190, 326, 318, 296, 296, 297, 296, 167, 149, 152, 156, 161, 164, 266, 241, 211, 211, 217, 220, 229, 192, 141, 139, 145, 147, 152, 158, 166, 167, 173, 178, 176, 180, 202, 210, 202, 201, 205, 215, 223, 237, 242, 253, 257, 204, 207, 214, 216, 225, 226, 234, 237, 243, 244, 241, 238, 236, 239, 249, 250]};
@@ -1192,7 +1337,7 @@ function updHud(){if(mode==='adv'){const mm=Math.floor(Math.max(0,car.x-300)/PXM
 /* ---------------- schermate e menu ---------------- */
 const SCR=['sTitle','sGarage','sWorld','sCup','sPause','sOver','sRace'];
 function hideAll(){SCR.forEach(s=>$(s).classList.add('off'))}
-function show(id){hideAll();$(id).classList.remove('off');updByrek();const f=$(id).querySelector('.btn');if(f&&!('ontouchstart' in window))f.focus({preventScroll:true})}
+function show(id){hideAll();$(id).classList.remove('off');updByrek();if(id==='sTitle')XAD.menu($('sTitle'),'','rlc');const f=$(id).querySelector('.btn');if(f&&!('ontouchstart' in window))f.focus({preventScroll:true})}
 function toTitle(){titlePilot();state='demo';mode='demo';hidePlayUi();$('count').classList.add('off');$('stamp').classList.add('off');startDemo();show('sTitle')}
 let gSel=null,after=null,gBackTo=null,wMode='adv',cupW=0;
 function garage(next,back){after=next||null;gBackTo=back||null;gSel=SV.sel;renderGarage();show('sGarage')}
@@ -1231,15 +1376,18 @@ function cyclePilot(d){audioGesture();const own=PILOTS.filter(q=>SV.own[q.id]).m
 $('tPrev').onclick=()=>cyclePilot(-1);$('tNext').onclick=()=>cyclePilot(1);$('tPilot').onclick=()=>{audioGesture();garage(()=>{titlePilot();startDemo();show('sTitle')},()=>show('sTitle'))};
 $('wChange').onclick=()=>garage(()=>worlds(wMode),()=>worlds(wMode));
 function setIcons(){['bMus','pMus'].forEach(i=>$(i).classList.toggle('mute',!SV.mus));['bSnd','pSnd'].forEach(i=>$(i).classList.toggle('mute',!SV.snd))}
-function togMus(){audioGesture();SV.mus^=1;if(SV.mus){AU.next=AU.c?AU.c.currentTime+.05:0}save();AU.apply();setIcons()}function togSnd(){audioGesture();SV.snd^=1;save();AU.apply();setIcons()}
+function togMus(){audioGesture();SV.mus^=1;if(SV.mus){AU.next=AU.c?AU.c.currentTime+.05:0}save();AU.apply();setIcons();XAD.sound(SV.mus||SV.snd)}function togSnd(){audioGesture();SV.snd^=1;save();AU.apply();setIcons();XAD.sound(SV.mus||SV.snd)}
 $('bMus').onclick=$('pMus').onclick=togMus;$('bSnd').onclick=$('pSnd').onclick=togSnd;
 $('bFs').onclick=()=>{const d=document.documentElement;try{if(!document.fullscreenElement){const pr=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(pr&&pr.then)pr.then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>toast('Schermo intero non disponibile qui'))}else document.exitFullscreen()}catch(e){}};
 function pause(on){if(state!=='play'&&state!=='count')return;paused=on;$('sPause').classList.toggle('off',!on);if(on){AU.engine(0,0,0,50);ptr.gas=ptr.brake=0;$('pRes').focus()}}
 $('bPause').onclick=()=>pause(true);$('pRes').onclick=()=>pause(false);
 $('pRestart').onclick=()=>{pause(false);mode==='adv'?startAdventure(run.wi):startRace(raceInfo.wi,raceInfo.ri)};$('pMenu').onclick=()=>{paused=false;toTitle()};
-$('oAgain').onclick=()=>startAdventure(run.wi);$('oGar').onclick=()=>{const wi=run.wi;garage(()=>startAdventure(wi),toTitle)};$('oMenu').onclick=toTitle;
-$('rrNext').onclick=()=>{const ri=raceInfo;const win=ri.fin[0]===car;if(!win)startRace(ri.wi,ri.ri);else if(ri.ri<2)startRace(ri.wi,ri.ri+1);else{toTitle();worlds('cup')}};
-$('rrAgain').onclick=()=>startRace(raceInfo.wi,raceInfo.ri);$('rrMenu').onclick=toTitle;
+// pubblicità a schermo intero quando si lascia la fine di una corsa (decide Google se mostrarla, al massimo una ogni 45 s)
+$('oAgain').onclick=()=>{startAdventure(run.wi);XAD.brk('avventura')};$('oGar').onclick=()=>{const wi=run.wi;garage(()=>startAdventure(wi),toTitle);XAD.brk('avventura')};$('oMenu').onclick=()=>{toTitle();XAD.brk('avventura')};
+$('rrNext').onclick=()=>{const ri=raceInfo;const win=ri.fin[0]===car;if(!win)startRace(ri.wi,ri.ri);else if(ri.ri<2)startRace(ri.wi,ri.ri+1);else{toTitle();worlds('cup')}XAD.brk('gara')};
+$('rrAgain').onclick=()=>{startRace(raceInfo.wi,raceInfo.ri);XAD.brk('gara')};$('rrMenu').onclick=()=>{toTitle();XAD.brk('gara')};
+// durante la pubblicità: gioco fermo (frame), audio sospeso, comandi lasciati
+XAD.onHold=v=>{keys.clear();ptr.gas=ptr.brake=0;if(AU.c)try{v?AU.c.suspend():AU.c.resume()}catch(e){}};XAD.sound(SV.mus||SV.snd);
 
 /* ---------------- input: tastiera e pedali multi-touch ---------------- */
 addEventListener('keydown',e=>{keys.add(e.code);if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&state==='play')e.preventDefault();
@@ -1256,7 +1404,7 @@ addEventListener('pointerdown',audioGesture,{once:true});addEventListener('keydo
 
 /* ---------------- ciclo principale ---------------- */
 let last=performance.now(),acc=0;
-function frame(now){let dt=Math.min(.25,(now-last)/1000);last=now;if(paused)dt=0;
+function frame(now){let dt=Math.min(.25,(now-last)/1000);last=now;if(paused||XAD.hold)dt=0;
  const WARP=+Q.get('warp')||1;acc+=dt*tScale*WARP;let n=0;while(acc>=STEP&&n<12*WARP){update(STEP);acc-=STEP;n++}if(n>=12*WARP)acc=0;
  if(AU.c&&(state==='play'||state==='demo'||state==='over'||state==='count'))AU.music();
  render();requestAnimationFrame(frame)}
