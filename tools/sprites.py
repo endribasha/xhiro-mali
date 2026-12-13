@@ -4,7 +4,8 @@ Uso: python3 tools/sprites.py <cartella side>
 Scrive assets/piloti/<id>.webp (kart intero), <id>-por.webp (ritratto del menu di Kart),
 <id>-hat.webp (copricapo, se c'è) e assets/piloti.json con le misure in pixel dello sprite:
   w,h   dimensioni dello sprite
-  k     pixel del mondo per pixel dello sprite (uguale per tutti: le gomme hanno la stessa misura, come in Kart)
+  k     pixel del mondo per pixel dello sprite (uguale per tutti: le gomme hanno la stessa misura, come in Kart;
+        il gioco però ingrandisce i kart con il passo sotto WBMIN, vedi src/index.html)
   wh    ruote vicine [[x,y,r],[x,y,r]] (dietro, davanti)
   hd    testa [x,y,r] (se tocca terra il pilota si ribalta)
   hull  sagoma convessa della carrozzeria (urti col terreno)
@@ -64,10 +65,10 @@ for pid in IDS:
     if m['wh']:
         wh = [T(x, y) + [round(r * f, 1)] for x, y, r in sorted(m['wh'])][:2]
         if len(m['wh']) > 2: wh = [wh[0], T(*sorted(m['wh'])[-1][:2]) + [round(sorted(m['wh'])[-1][2] * f, 1)]]
-    else:   # slitta: due appoggi sul pattino, al 22% e al 78%
+    else:   # slitta: due appoggi sul pattino, al 12% e all'88% (più al centro la slitta si impenna troppo)
         ys = np.nonzero(A.any(axis=1))[0]; gy = ys.max(); xs = np.nonzero(A[gy - 30:gy + 1].any(axis=0))[0]
         L = xs.max() - xs.min(); r = 38 / f
-        wh = [T(xs.min() + .22 * L, gy - r) + [round(r * f, 1)], T(xs.max() - .22 * L, gy - r) + [round(r * f, 1)]]
+        wh = [T(xs.min() + .12 * L, gy - r) + [round(r * f, 1)], T(xs.max() - .12 * L, gy - r) + [round(r * f, 1)]]
     # testa
     hx, hy, hr = HEAD.get(pid) or nose_head(A > 128, m)
     hr = min(hr, MAXR * m['ppu'])

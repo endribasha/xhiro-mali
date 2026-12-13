@@ -24,6 +24,8 @@ tools/notte.py          sfondi delle due piste sfida (Berat a mezzanotte, Pograd
 tests/shot.py           screenshot di una schermata, con errori JS
 tests/coppa.py          una coppa intera (tre gare vinte) dall'inizio alla schermata delle coppe
 tests/bal.py            equilibrio dei piloti: il pilota automatico corre la gara 3 e si misurano tempi e ribaltamenti
+                        (python3 tests/bal.py $PWD/dist/index.html genti,teuta 0,1,2,3 4: tutti e 18 ci mettono ~17 minuti)
+tests/sandbox.py        il gioco dentro un iframe con sandbox, come nelle pagine di claude.ai
 ```
 
 **Flusso di lavoro**
@@ -49,6 +51,12 @@ Playwright: usa il Chromium già installato con `executable_path='/opt/pw-browse
 
 - Mondo con y verso il basso, 40 px = 1 m (`PXM`). Fisica a passo fisso (`STEP=1/120`, `SUB=4`). Auto = telaio rigido + 2 ruote a molla; se il cerchio della testa tocca terra il pilota si ribalta ("RRËZOHESH!").
 - `PILOTS` (18, nello stesso ordine di Xhiro Kart): `id, name, prof, st[velocità, spinta, aderenza, peso], cost, hat, col` (Baba Tomor anche `special:'sled'`). `PIL[id]` per id.
+- **Fisica dei kart nuovi** (costanti in cima al codice, provate con `tests/bal.py`): i kart di Kart hanno passi molto diversi, quindi
+  `WBMIN=66` ingrandisce i kart con il passo più corto (Genti, Skënderbeu, Ali Pashë, Teto Ollga, Teuta, Drangue),
+  `TIP=1.2` abbassa il baricentro dei kart alti (distanza dalla ruota dietro / altezza da terra ≥ 1,2) e
+  `SPMIN=.87` dà ai piloti più pesanti la spinta per salire da fermi i pendii più ripidi delle gare (31,8° a Theth, gara 3).
+  Un kart impennato sulla coda e fermo per 2,2 s conta come ribaltamento (`upsideCheck`); in gara, se resti fermo in salita, compare un consiglio.
+  La slitta di Baba Tomor appoggia al 12% e all'88% dei pattini e ha presa 0,8 fuori da neve e ghiaccio (1,25 sulla neve).
 - `SPR[id]` = sprite: `{img, por, w, h, k, wh, hd, hull, bot, hat, hatimg}`. Le ruote vengono ritagliate dallo sprite e disegnate mentre girano; Baba Tomor ha la slitta (ruote nascoste).
 - `WORLDS` (14): le 12 città di Xhiro Kart più le due piste sfida. Le città extra riusano il terreno di una base (`base:'berat'` ecc., `BI(wi)` dà l'indice della base) e hanno un proprio dipinto e un proprio meteo (`fx`: night, midnight, rain, storm, fog, wind, sunset, autumn, sirocco), disegnato da `drawFX`. `cpu:[...]` = i tre rivali della coppa di quella città.
 - Modalità: **AVVENTURA** (strada senza fine, il caffè è il carburante) e **COPPE** (per città, 3 gare da `RACE_LEN=[420,480,520]` m).

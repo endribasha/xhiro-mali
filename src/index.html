@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#1A1A1A">
 <title>Xhiro Mali</title>
+<meta name="claude:search" content="Gioco di guida in salita in 2D, nello stile di Hill Climb Racing: scegli un pilota e corri con il kart su colline e città, tenendo l'equilibrio per non ribaltarti. Raccogli byrek e caffè, potenzia il kart in garage e vinci le coppe in gare a quattro piloti. Grafica dipinta a mano in stile cartone animato, da giocare col telefono in orizzontale o con la tastiera.">
 <!--
 FANTASIA: scala le montagne d'Albania con il kart del tuo eroe, finché il caffè regge.
 STILE: cartoon Xhiro: sprite dei piloti dai modelli 3D, terreno e sfondi a codice, contorni #1A1A1A, parallasse a 3-4 piani.
@@ -302,6 +303,7 @@ function vnoise(R){const p=new Float32Array(512);for(let i=0;i<512;i++)p[i]=R()*
 let rnd=Math.random;const rr=(a,b)=>a+rnd()*(b-a);
 
 const DX=8,PXM=40,G=620,STEP=1/120,SUB=4;
+const TIP=1.2,WBMIN=66,SPMIN=.87;// stabilità minima dei kart, passo minimo in px, spinta minima (vedi PIL e makeCar)
 const INK='#1A1A1A',RED='#E41E20',SUN='#FFC93C',SKY='#3FA7FF',GRASS='#5DD39E',ROOF='#FF8A3D',LIME='#F6F1E7';
 
 /* ---------------- dati: piloti e mondi (dalla bibbia di Xhiro) ---------------- */
@@ -327,7 +329,9 @@ const PILOTS=[
  {id:'ollga',name:'Teto Ollga',prof:'Pesante',st:[1.02,.9,.93,1.35],cost:2100,hat:'none',col:'#7A1F2B'},
  {id:'bukura',name:'E Bukura e Dheut',prof:'Sterzata',st:[.99,1.05,1.17,.85],cost:3600,hat:'circlet',col:'#2F7A3A'}];
 // k = pixel del mondo per pixel dello sprite (uguale per tutti: gomme della stessa misura, come in Kart)
-const PIL={};PILOTS.forEach(p=>{PIL[p.id]=p;const s=SPR[p.id];p.k=s.k||118*Math.sqrt(s.src/860)/s.w});
+// scala: gomme uguali per tutti come in Xhiro Kart, ma i kart più corti vengono ingranditi fino a un passo di WBMIN px
+// (con un passo più corto il kart si impenna a ogni dosso)
+const PIL={};PILOTS.forEach(p=>{PIL[p.id]=p;const s=SPR[p.id];p.k=s.k||118*Math.sqrt(s.src/860)/s.w;const wb=(s.wh[1][0]-s.wh[0][0])*p.k;if(wb<WBMIN)p.k*=WBMIN/wb});
 const UPN=['Motore','Gomme','Sospensioni','Serbatoio'],UPC=[60,140,300,600,1100];
 const upCost=(p,l)=>PROVA?0:Math.round(UPC[l]*(1+Math.max(0,PIL[p].cost)/3500)/10)*10;
 
@@ -693,10 +697,13 @@ function makeCar(pid,lv,x,cpu){
  const P=PIL[pid],sp=SPR[pid],k=P.k,[vel,acc,ster,peso]=P.st,hidden=!!P.special;
  const wh=sp.wh.map(([sx,sy,sr])=>({sx,sy,sr}));
  if(hidden){const Rh=11/k;wh.forEach(w=>{w.sr=Rh;w.sy=sp.bot-Rh})}
- const wy=(wh[0].sy+wh[1].sy)/2,comX=(wh[0].sx+wh[1].sx)/2-(sp.w*.02),comY=wy-(wy-sp.hd[1])*.3*clamp(1.1/peso,.8,1.2);
+ const wy=(wh[0].sy+wh[1].sy)/2,comX=(wh[0].sx+wh[1].sx)/2-(sp.w*.02);
+ // baricentro a circa un terzo dell'altezza della testa, ma mai così alto da far impennare i kart corti:
+ // distanza dalla ruota dietro / altezza da terra almeno TIP (i kart di Kart hanno passi molto diversi)
+ const hMax=(comX-wh[0].sx)/TIP-wh[0].sr,comY=wy-Math.min((wy-sp.hd[1])*.3*clamp(1.1/peso,.8,1.2),hMax);
  const M=peso,L=sp.w*k,Hh=(wy-sp.hd[1])*k*1.4,sc=9;
  const c={pid,P,k,cpu,comX,comY,M,I:M*(L*L+Hh*Hh)/12*.7,x,y:0,a:0,vx:0,vy:0,w:0,
-  vmax:520*(1+(vel-1)*6)*(1+.06*lv[0]),drive:.62*G*(M+.24*Math.sqrt(M))*(1+(acc-1)*1.3)*(1+.1*lv[0]),mu:(1+(ster-1)*1.4)*(1+.07*lv[1]),
+  vmax:520*(1+(vel-1)*6)*(1+.06*lv[0]),drive:.62*G*(M+.24*Math.sqrt(M))*Math.max(SPMIN,1+(acc-1)*1.3)*(1+.1*lv[0]),mu:(1+(ster-1)*1.4)*(1+.07*lv[1]),
   sc,kS:M*G*.5/sc*(1+.05*lv[2]),air:0,airT:0,rot:0,flips:0,grounded:0,body:0,crashed:0,upT:0,inv:0,gmul:1,
   airAcc:8*(1+(ster-1)*2.2)*(1+.05*lv[2])/Math.sqrt(M),react:.3,ev:[],tank:24+4*lv[3],fuel:1,lastLand:0,maxV:0,bumpT:0,
   W:wh.map(w=>{const R=w.sr*k,m=.12*Math.sqrt(M);return{ax:(w.sx-comX)*k,ay:(w.sy-comY)*k,R,m,I:.5*m*R*R,x:0,y:0,vx:0,vy:0,w:0,rot:0,gc:0,surf:0,ld:0}}),
@@ -728,7 +735,7 @@ function stepCar(c,h,gas,brake){
    wl.vx+=nx*Fn/wl.m*h;wl.vy+=ny*Fn/wl.m*h;
    if(pen>3){wl.x+=nx*(pen-3);wl.y+=ny*(pen-3);const v2=wl.vx*nx+wl.vy*ny;if(v2<0){wl.vx-=nx*v2;wl.vy-=ny*v2}}
    const tx=-ny,ty=nx,s=wl.vx*tx+wl.vy*ty-wl.w*wl.R,me=1/(1/wl.m+wl.R*wl.R/wl.I);
-   let mu=c.mu*SMU[su];if(c.P.special==='sled')mu*=su===1||su===3?1.25:.66;
+   let mu=c.mu*SMU[su];if(c.P.special==='sled')mu*=su===1||su===3?1.25:.8;// slitta: regina su neve e ghiaccio, ma deve poter salire anche su erba e sabbia
    const lim=mu*Fn*h;let J=clamp(-s*me,-lim,lim);wl.vx+=tx*J/wl.m;wl.vy+=ty*J/wl.m;wl.w-=J*wl.R/wl.I;
    if(su===2)wl.w*=1-.9*h;wl.gc=1;wl.surf=su;wl.ld=Fn;gr++;
    if(vn<-260)c.ev.push(['hit',-vn,wl.x,wl.y+wl.R])}
@@ -753,7 +760,10 @@ function stepCar(c,h,gas,brake){
  // testa che tocca terra = ribaltamento
  if(!c.crashed&&c.inv<=0){const hx=c.x+c.hd.x*co-c.hd.y*si,hy=c.y+c.hd.x*si+c.hd.y*co;if(contact(hx,hy,c.hd.r)>0)c.ev.push(['crash',hx,hy])}
 }
-function upsideCheck(c,dt){if(c.crashed)return;const up=Math.cos(c.a);if(up<-.25&&Math.hypot(c.vx,c.vy)<60){c.upT+=dt;if(c.upT>1.3)c.ev.push(['crash',c.x,c.y])}else c.upT=0}
+// ribaltamento: a testa in giù e fermo per 1,3 s, oppure impennato sulla coda e fermo per 2,2 s (senza questa regola
+// un kart in piedi sulla ruota dietro non si ribalta mai e resta bloccato)
+function upsideCheck(c,dt){if(c.crashed)return;const up=Math.cos(c.a),slow=Math.hypot(c.vx,c.vy)<60,tail=!c.air&&Math.abs(c.a-slopeAt(c.x))>1.2;
+ if(slow&&(up<-.25||tail)){c.upT+=dt;if(c.upT>(up<-.25?1.3:2.2))c.ev.push(['crash',c.x,c.y])}else c.upT=0}
 
 /* ---------------- pilota automatico: per gli avversari e per ?bot ---------------- */
 function aiInput(c,skill){
@@ -773,7 +783,7 @@ function confetti(x,y,n){for(let i=0;i<n;i++)part({x:x+rr(-40,40),y:y+rr(-10,10)
 function pop(x,y,txt,col,big){pops.push({x,y,txt,col:col||SUN,life:1.2,big:big||1})}
 function shake(a){trauma=Math.min(1,trauma+a*(RM?.3:1))}
 function stampShow(txt,sub,ms){const s=$('stamp');s.innerHTML=txt+(sub?`<small>${sub}</small>`:'');s.classList.remove('off','go');void s.offsetWidth;s.classList.add('go');clearTimeout(s._t);s._t=setTimeout(()=>s.classList.add('off'),ms||1400)}
-function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+function toast(m,ms){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||1800)}
 
 function startDemo(){mode='demo';const wi=0;buildWorldArt(wi);T=genTrack(wi,(Math.random()*1e9)|0,3000,0);car=makeCar(SV.sel,[2,2,2,0],300);cpus=[];
  cam.x=car.x;cam.y=car.y;state='demo'}
@@ -831,11 +841,14 @@ function update(dt){t+=dt;
  for(const f of T.fuels){if(f.tk||Math.abs(f.x-car.x)>90)continue;if(Math.hypot(f.x-car.x,f.y-car.y)<55){f.tk=1;car.fuel=1;run.noFuel=0;run.noFuelT=0;AU.fuel();burst(f.x,f.y,22,{min:40,max:200,p:{col:'#f3a066',drag:.93}});pop(f.x,f.y-16,'KAFE TURKE!','#fff',1.1);flash=.25;flashC='255,210,140'}}
  // feste ogni 500 m (avventura)
  if(mode==='adv'){const m=(car.x-300)/PXM,cp=Math.floor(m/500);if(cp>run.cpN&&!car.crashed){run.cpN=cp;const b=25*cp;run.cpBy+=b;cheer=2.2;AU.cheer();confetti(car.x+60,car.y-80,60);stampShow(cp*500+' m!','festa! +'+b+' byrek',1400);updByrek()}}
- // gara: tempo, avversario, fantasma, arrivo
- if(mode==='race'&&state==='play'){raceInfo.t+=dt;if(!raceInfo.done){}
+ // gara: tempo, arrivi, rivali incastrati, ripartenze
+ if(mode==='race'&&state==='play'){raceInfo.t+=dt;
   for(const c of [car,...cpus])if(!c.finT&&c.x>=raceInfo.finX){c.finT=raceInfo.t;raceInfo.fin.push(c);
    if(c!==car&&!raceInfo.done)toast(`${PIL[c.pid].name} è arrivato ${ORD(raceInfo.fin.length)}`)}
   if(car.finT&&!raceInfo.done){raceInfo.done=1;finishRace()}
+  // fermo in salita col gas premuto: una volta per gara, un consiglio
+  if(gas&&!car.crashed&&!car.finT){if(car.x>(raceInfo.pX||0)+40||slopeAt(car.x)>-.35){raceInfo.pX=car.x;raceInfo.pT=raceInfo.t}
+   else if(raceInfo.t-(raceInfo.pT||0)>5&&!raceInfo.hint){raceInfo.hint=1;toast('Troppo ripida: torna un po\' indietro e prendi la rincorsa, o potenzia motore e gomme in garage',4200)}}
   // un rivale fermo da 5 s (incastrato) viene spostato un po' avanti
   for(const c of cpus)if(!c.crashed&&!c.finT){if(c.x>(c.chkX||0)+80){c.chkX=c.x;c.chkT=raceInfo.t}else if(raceInfo.t-(c.chkT||0)>5){place(c,c.x+70);c.inv=1;c.chkX=c.x;c.chkT=raceInfo.t}}
   for(const c of [car,...cpus])if(c.resp!==undefined&&c.resp>0){c.resp-=dt;if(c.resp<=0){c.resp=undefined;place(c,Math.max(300,c.x-40));c.inv=1.2;if(c===car){stars=null}}}}
@@ -978,7 +991,7 @@ ctx.globalAlpha=.55;ctx.drawImage(ART.light,sx-sr*4,sy-sr*4,sr*8,sr*8);ctx.globa
  // oggetti da raccogliere
  for(const f of T.fuels){if(f.tk||f.x<x0-30||f.x>x1+30)continue;const b=Math.sin(t*3+f.x)*3;ctx.drawImage(ART.light,f.x-34,f.y-34+b,68,68);if(asOk('xhezve'))drawAs('xhezve',f.x,f.y+16+b,34);else ctx.drawImage(ART.xhezve,f.x-21,f.y-17+b,46,34)}
  for(const co of T.coins){if(co.tk||co.x<x0-20||co.x>x1+20)continue;const s=co.v>1?42:28,sx=Math.abs(Math.cos(t*3+co.x*.02));ctx.drawImage(co.v>1?ART.byrekBig:ART.byrek,co.x-s*sx/2,co.y-s/2,s*Math.max(.15,sx),s)}
- // fantasma, avversario, giocatore
+ // ombre, rivali (semitrasparenti, col ritratto sopra), giocatore
  for(const c of [...cpus,car])if(c.x>x0-160&&c.x<x1+160)shadowOf(c);
  for(const c of cpus){if(c.x<x0-160||c.x>x1+160)continue;ctx.globalAlpha=c.inv>0&&(t*12|0)%2?.25:.62;drawCar(c);ctx.globalAlpha=1;tagOf(c)}
  if(!(car.inv>0&&(t*12|0)%2&&mode==='race'))drawCar(car);
@@ -1153,7 +1166,7 @@ $('wChange').onclick=()=>garage(()=>worlds(wMode),()=>worlds(wMode));
 function setIcons(){['bMus','pMus'].forEach(i=>$(i).classList.toggle('mute',!SV.mus));['bSnd','pSnd'].forEach(i=>$(i).classList.toggle('mute',!SV.snd))}
 function togMus(){audioGesture();SV.mus^=1;if(SV.mus){AU.next=AU.c?AU.c.currentTime+.05:0}save();AU.apply();setIcons()}function togSnd(){audioGesture();SV.snd^=1;save();AU.apply();setIcons()}
 $('bMus').onclick=$('pMus').onclick=togMus;$('bSnd').onclick=$('pSnd').onclick=togSnd;
-$('bFs').onclick=()=>{const d=document.documentElement;try{if(!document.fullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen).call(d).then?.(()=>screen.orientation?.lock?.('landscape').catch(()=>{}))}else document.exitFullscreen()}catch(e){}};
+$('bFs').onclick=()=>{const d=document.documentElement;try{if(!document.fullscreenElement){const pr=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(pr&&pr.then)pr.then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>toast('Schermo intero non disponibile qui'))}else document.exitFullscreen()}catch(e){}};
 function pause(on){if(state!=='play'&&state!=='count')return;paused=on;$('sPause').classList.toggle('off',!on);if(on){AU.engine(0,0,0,50);ptr.gas=ptr.brake=0;$('pRes').focus()}}
 $('bPause').onclick=()=>pause(true);$('pRes').onclick=()=>pause(false);
 $('pRestart').onclick=()=>{pause(false);mode==='adv'?startAdventure(run.wi):startRace(raceInfo.wi,raceInfo.ri)};$('pMenu').onclick=()=>{paused=false;toTitle()};
