@@ -490,6 +490,26 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
   addEventListener('resize', function () { boxes.forEach(function (b) { clearTimeout(b.xt); b.xt = setTimeout(function () { fit(b, 0); }, 250); }); });
 })();
 </script>
+<script>
+/* Solo online (13/12/2026): il gioco si apre solo da endribasha.com (in prova anche da localhost, 127.0.0.1 e nei test automatici).
+   Una copia salvata sul computer (file://) o messa su un altro sito mostra solo il collegamento al gioco sul sito, dove ci sono le pubblicità.
+   Stesso testo in xhiro-kart/src/scripts/05-sw.js e in xhiro-mali/src/index.html: se lo cambi, cambialo in tutti e due. */
+(function () {
+  var h = location.hostname, NAME = 'Xhiro Mali', URL_ = 'https://endribasha.com/giochi/xhiromali/';
+  if (/(^|\.)endribasha\.com$/.test(h) || h === 'localhost' || h === '127.0.0.1' || navigator.webdriver) return;
+  window.__xhiroCopia = true;
+  function block() {
+    var d = document.createElement('div'); d.id = 'xhiroCopia';
+    d.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#141833;color:#fff;font-family:Fredoka,system-ui,sans-serif;text-align:center;padding:24px');
+    d.innerHTML = '<div style="max-width:460px"><div style="font:400 clamp(30px,8vmin,54px)/1.05 \'Luckiest Guy\',Impact,sans-serif;color:#ffc93c">' + NAME + '</div>' +
+      '<p style="font-size:19px;line-height:1.4;margin:14px 0 20px">Il gioco si gioca online, gratis, sul sito.</p>' +
+      '<a href="' + URL_ + '" style="display:inline-block;font:700 20px Fredoka,system-ui,sans-serif;background:#ffc93c;color:#1a1a1a;border-radius:999px;padding:14px 28px;text-decoration:none">Apri il gioco</a></div>';
+    document.body.appendChild(d);
+  }
+  ['keydown', 'keyup', 'pointerdown', 'touchstart'].forEach(function (t) { addEventListener(t, function (e) { if (!(e.target && e.target.closest && e.target.closest('#xhiroCopia a'))) { e.stopImmediatePropagation(); if (t === 'keydown') e.preventDefault(); } }, true); });
+  if (document.body) block(); else addEventListener('DOMContentLoaded', block);
+})();
+</script>
 <script>/*@VENDOR:peerjs@*/</script>
 <script>/*@VENDOR:qrcode@*/</script>
 <script>
