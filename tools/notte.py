@@ -1,8 +1,27 @@
 #!/usr/bin/env python3
-"""Sfondi delle due piste extra di Xhiro Kart, ricavati dai dipinti già nel gioco:
-  beratnata     = Berat a mezzanotte: cielo stellato, luna piena, le mille finestre accese
-  pogradecstuhi = Pogradec nella burrasca: cielo di temporale, lago scuro
-Uso: python3 tools/notte.py   (scrive assets/sfondi/beratnata.webp e pogradecstuhi.webp)"""
+"""Sfondi delle due piste sfida di Xhiro Kart.
+
+Gli sfondi oggi nel gioco sono DIPINTI CON HIGGSFIELD (Seedream 5.5, 21:9, 2k, 1,5 crediti l'uno), partendo dal
+dipinto della città come immagine di riferimento, poi ritagliati a 2016x864 e salvati in webp (quality 86):
+  beratnata     <- berat.webp: "Repaint this exact illustration as the same scene at midnight. Keep the composition and
+                  every element in place, in the same hand-painted cartoon style with ink outlines: the hilltop castle,
+                  the white Ottoman houses with many windows, the cypress trees, the snowy mountain, the stone bridge and
+                  the river. Deep navy night sky with small stars and a large full moon above the mountain on the left,
+                  cool moonlight on the castle walls and rooftops, warm yellow light glowing in many windows, soft
+                  reflections on the river, light mist over the water. The plain area at the bottom stays plain, in a
+                  dark blue-violet tone. No text, no people."
+  pogradecstuhi <- pogradec.webp: "Repaint this exact illustration as the same lakeside scene in a violent storm. Keep
+                  the composition and every element in place, in the same hand-painted cartoon style with ink outlines:
+                  the poplars bent by the wind, the small town and church on the right shore, the hills, the rowing boats
+                  and the beach. Low dark slate-grey storm clouds filling the sky, a cold gloomy light, the lake dark
+                  teal-grey with whitecaps and big waves breaking on the shore, soft curtains of rain over the distant
+                  hills. No lightning and no rain streaks in the foreground. The plain area at the bottom stays plain, in
+                  a muted dark green. No text, no people."
+
+Questo script e' il vecchio metodo, a filtri, senza crediti: ricava le due versioni dai dipinti gia' nel gioco
+(cielo stellato, luna piena e finestre accese; cielo di temporale e lago scuro). Sovrascrive i dipinti di Higgsfield,
+quindi parte solo con --sovrascrivi.
+Uso: python3 tools/notte.py --sovrascrivi   (scrive assets/sfondi/beratnata.webp e pogradecstuhi.webp)"""
 import os, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
@@ -100,4 +119,8 @@ def burrasca():
     img.save(os.path.join(S, 'pogradecstuhi.webp'), quality=86, method=6)
     print('pogradecstuhi ok')
 
-mezzanotte(); burrasca()
+if __name__ == '__main__':
+    import sys
+    if '--sovrascrivi' not in sys.argv:
+        sys.exit('Gli sfondi nel gioco sono i dipinti di Higgsfield (vedi in cima al file): per rifarli a filtri, perdendoli, usa --sovrascrivi')
+    mezzanotte(); burrasca()

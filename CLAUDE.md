@@ -20,7 +20,8 @@ tools/split.py          il contrario: da un HTML intero ricrea src/ e assets/
 tools/side.py           fotografa di lato i kart 3D di Xhiro Kart (serve ../xhiro-kart con dist/ costruito)
 tools/hats.py           ritaglia i copricapi dai rendering laterali (regole di colore per pilota)
 tools/sprites.py        dai rendering laterali scrive assets/piloti/ e assets/piloti.json
-tools/notte.py          sfondi delle due piste sfida (Berat a mezzanotte, Pogradec nella burrasca)
+tools/notte.py          sfondi delle due piste sfida: oggi sono dipinti con Higgsfield (prompt in cima al file);
+                        lo script è il vecchio metodo a filtri e parte solo con --sovrascrivi
 tests/shot.py           screenshot di una schermata, con errori JS
 tests/coppa.py          una coppa intera (tre gare vinte) dall'inizio alla schermata delle coppe
 tests/bal.py            equilibrio dei piloti: il pilota automatico corre la gara 3 e si misurano tempi e ribaltamenti
