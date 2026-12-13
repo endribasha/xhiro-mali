@@ -233,6 +233,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
 #tvLobby{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:4vmin;padding:4vmin;background:rgba(20,24,51,.86);color:#fff;font-family:var(--fr)}
 #tvLobby .qrbox{background:#fff;border:calc(var(--u)*.9) solid var(--ink);border-radius:3vmin;padding:2.4vmin;text-align:center;color:var(--ink);box-shadow:0 1.4vmin 0 var(--ink);flex:none}
 #tvLobby .qr{width:34vmin;height:34vmin}#tvLobby .qr svg{width:100%;height:100%;display:block}
+#tvLobby .qwait{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;font:700 2.6vmin var(--fr);color:#1a1a1a99}#tvLobby .qwait i{width:7vmin;height:7vmin;border-radius:50%;border:.9vmin solid #1a1a1a22;border-top-color:var(--sun);animation:tvspin .8s linear infinite}@keyframes tvspin{to{transform:rotate(360deg)}}
 #tvLobby .code{font:400 9vmin/1 var(--lg);letter-spacing:.18em;margin-top:1.6vmin;padding-left:.18em}
 #tvLobby .url{font:700 1.8vmin var(--fr);opacity:.6;margin-top:.6vmin;max-width:34vmin;overflow-wrap:anywhere}
 #tvLobby .side{max-width:min(62vw,820px);display:flex;flex-direction:column;gap:1.6vmin}
@@ -524,7 +525,7 @@ const BGRIDGE={"theth": [250, 257, 260, 341, 342, 351, 349, 344, 330, 330, 311, 
    Mondo: y verso il basso (come il canvas). 40 px = 1 m.
    ========================================================================= */
 const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s);
-const cv=$('c'),ctx=cv.getContext('2d');
+const cv=$('c'),ctx=cv.getContext('2d',{alpha:false});
 const Q=new URLSearchParams(location.search),BOT=Q.has('bot'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t),TAU=Math.PI*2;
 const outBack=t=>1+2.7*(t-1)**3+1.7*(t-1)**2;
@@ -687,8 +688,13 @@ const AU={c:null,m:null,sfx:null,mus:null,eng:null,next:0,step:0,bar:0,
 function audioGesture(){AU.init();if(AU.c&&AU.c.state==='suspended')AU.c.resume()}
 
 /* ---------------- vista e risoluzione ---------------- */
-let W=640,H=360,V={s:1,k:1,dpr:1},VR=null;// VR: riquadro dello schermo diviso (modalità TV)
-function resize(){const dpr=Math.min(TVR&&TVR.n>1?1.25:2.5,devicePixelRatio||1),cw=innerWidth,ch=innerHeight;H=360;W=clamp(Math.round(360*Math.max(cw/ch,1)),480,900);
+let W=640,H=360,V={s:1,k:1,dpr:1},VR=null;
+// fluidità: sulle TV (browser lenti) si disegna con meno pixel; RS scende da solo se i fotogrammi sono lenti (adaptRes in frame). ?q=1 lo blocca a piena risoluzione
+const ISTV=/SmartTV|SMART-TV|Tizen|Web0S|webOS|NetCast|BRAVIA|HbbTV|\bAFT[A-Z]|Android ?TV|GoogleTV|CrKey|VIDAA|Hisense|NETTV|PhilipsTV|Large Screen/i.test(navigator.userAgent);
+// telefoni e tablet (touch, non TV): sempre piena qualità, la risoluzione non scende mai
+const TOUCH=!ISTV&&matchMedia('(pointer:coarse)').matches;
+let RS=+(new URLSearchParams(location.search).get('q')||0)||(ISTV?.6:1);const RSFIX=new URLSearchParams(location.search).has('q');// VR: riquadro dello schermo diviso (modalità TV)
+function resize(){const cw=innerWidth,ch=innerHeight,dpr=Math.max(.3,Math.min(Math.min(TVR&&TVR.n>1?1.25:2.5,devicePixelRatio||1),TOUCH?9:Math.sqrt(2.2e6/(cw*ch)))*RS);H=360;W=clamp(Math.round(360*Math.max(cw/ch,1)),480,900);
  const s=Math.max(cw/W,ch/H);cv.width=cw*dpr|0;cv.height=ch*dpr|0;V={s:s*dpr,ox:(cw-W*s)/2*dpr,oy:(ch-H*s)/2*dpr,k:Math.min(3,Math.ceil(s*dpr*10)/10),dpr};
  artWorld=-1;buildCommon();if(T)buildWorldArt(T.wi)}
 function sprite(w,h,draw,kk){const k=kk||V.k,c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*k));c.height=Math.max(1,Math.ceil(h*k));const g=c.getContext('2d');g.scale(k,k);draw(g,w,h);c.w=w;c.h=h;return c}
@@ -1292,7 +1298,8 @@ ctx.globalAlpha=.55;ctx.drawImage(ART.light,sx-sr*4,sy-sr*4,sr*8,sr*8);ctx.globa
  ctx.setTransform(V.s,0,0,V.s,V.ox,V.oy);
  drawFX(WORLDS[T.wr].fx);
  if(T.wi===3){while(snow.length<70)snow.push({x:rr(0,W),y:rr(-H,H),s:rr(1,2.6),v:rr(20,50)});ctx.fillStyle='#fff';for(const f of snow){f.y+=f.v/60;f.x+=Math.sin(t+f.s*3)*.4-car.vx*.004*f.s;if(f.y>H)f.y=-5;if(f.x<-5)f.x=W+5;if(f.x>W+5)f.x=-5;ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(f.x,f.y,f.s,0,TAU);ctx.fill()}ctx.globalAlpha=1}
- ctx.setTransform(1,0,0,1,0,0);if(VR)ctx.drawImage(ART.vig,VR[0],VR[1],VR[2],VR[3]);else ctx.drawImage(ART.vig,0,0);
+ ctx.setTransform(1,0,0,1,0,0);if(RS<1){}// risoluzione ridotta (TV, dispositivi lenti): niente vignetta, un disegno a schermo intero in meno
+ else if(VR)ctx.drawImage(ART.vig,VR[0],VR[1],VR[2],VR[3]);else ctx.drawImage(ART.vig,0,0);
  if(flash>0){ctx.fillStyle=`rgba(${flashC},${flash*.5})`;ctx.fillRect(0,0,cv.width,cv.height)}
 }
 function layer(cnv,fx,fy,oy,base){const o=-((cam.x*fx)%TW+TW)%TW,dy=clamp(-cam.y*fy,-40,55)+oy;for(let x=o;x<W;x+=TW)ctx.drawImage(cnv,x,dy,TW,H);if(base&&dy<0){ctx.fillStyle=base;ctx.fillRect(0,H+dy-1,W,-dy+2)}}
@@ -1476,7 +1483,12 @@ addEventListener('pointerdown',audioGesture,{once:true});addEventListener('keydo
 
 /* ---------------- ciclo principale ---------------- */
 let last=performance.now(),acc=0;
-function frame(now){let dt=Math.min(.25,(now-last)/1000);last=now;if(paused||XAD.hold)dt=0;
+// sotto ~45 fotogrammi al secondo per 2 s di fila (in gara o nel titolo): risoluzione ×0,8, fino a metà (sulle TV fino a 0,4). Solo verso il basso: niente altalena.
+const AR={t:0,n:0,sum:0,cool:0};
+function adaptRes(dt){if(RSFIX||TOUCH||document.hidden||paused||XAD.hold||!(state==='play'||state==='demo'||state==='count')||dt<=0||dt>.2){AR.t=AR.n=AR.sum=0;return}
+ if(AR.cool>0){AR.cool-=dt;return}AR.t+=dt;AR.n++;AR.sum+=dt;if(AR.t<2)return;const avg=AR.sum/AR.n;AR.t=AR.n=AR.sum=0;
+ const fl=ISTV?.4:.5;if(avg>1/45&&RS>fl){RS=Math.max(fl,RS*.8);AR.cool=1.5;resize()}}
+function frame(now){let dt=Math.min(.25,(now-last)/1000);last=now;adaptRes(dt);if(paused||XAD.hold)dt=0;
  const WARP=+Q.get('warp')||1;acc+=dt*tScale*WARP;let n=0;while(acc>=STEP&&n<12*WARP){update(STEP);acc-=STEP;n++}if(n>=12*WARP)acc=0;
  if(AU.c&&(state==='play'||state==='demo'||state==='over'||state==='count'))AU.music();
  if(TVR&&TVR.n>1)TV.renderSplit();else render();requestAnimationFrame(frame)}
@@ -1502,7 +1514,7 @@ const TV=(()=>{
  const peerOpts=()=>{const o={debug:0,config:{iceServers:ICE}};if(PH){const a=PH.split(':');o.host=a[0];o.port=+(a[1]||9000);o.path='/';o.secure=location.protocol==='https:'&&a[0]!=='127.0.0.1'&&a[0]!=='localhost'}return o};
  const now=()=>performance.now(),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
  const validCode=c=>typeof c==='string'&&c.length===4&&[...c].every(x=>LETTERS.includes(x));
- let peer=null,code='',pads=[null,null,null,null],byClient={},lobbyEl=null,resEl=null,hudEl=null,netEl=null,on=false,cityIdx=0,diff=0,pics=null,retryT=0,retryN=0,lastSt=0,status='';
+ let ready=false,noRtc='',peer=null,code='',pads=[null,null,null,null],byClient={},lobbyEl=null,resEl=null,hudEl=null,netEl=null,on=false,cityIdx=0,diff=0,pics=null,retryT=0,retryN=0,lastSt=0,status='';
 
  function fastChannel(conn,onData){try{const pc=conn.peerConnection;if(!pc||!pc.createDataChannel)return null;
   const ch=pc.createDataChannel('xk-fast',{negotiated:true,id:FAST_ID,ordered:false,maxRetransmits:0});ch.binaryType='arraybuffer';
@@ -1529,16 +1541,16 @@ const TV=(()=>{
 
  // ---------- servizio di collegamento ----------
  function openPeer(){if(peer&&!peer.destroyed)return;
-  if(!window.Peer){setStatus('Collegamento non disponibile in questo browser.');return}
+  if(!window.Peer||!window.RTCPeerConnection){noRtc='Il browser di questa TV non permette il collegamento con i telefoni. Apri il gioco con Chrome (Android TV, Fire TV) o da un PC collegato alla TV.';setStatus(noRtc);renderLobby(true);return}
   code=code||savedCode()||newCode();setStatus('Collegamento al servizio…');
   const me=peer=new window.Peer(PREFIX+code,peerOpts());
-  me.on('open',()=>{if(peer!==me)return;retryN=0;keepCode(code);setStatus('Pronto: inquadra il QR con il telefono');renderLobby(true);pushLobby()});
+  me.on('open',()=>{if(peer!==me)return;retryN=0;ready=true;keepCode(code);setStatus('Pronto: inquadra il QR con il telefono');renderLobby(true);pushLobby()});
   me.on('error',e=>{if(peer!==me)return;const t=e&&e.type;
    if(t==='unavailable-id'){try{me.destroy()}catch(x){}peer=null;code=newCode();openPeer();return}
    if(t==='peer-unavailable')return;
-   if(t==='browser-incompatible'){setStatus('Questo browser non può fare da TV: prova Chrome, Edge o Firefox.');return}
-   setStatus('Servizio di collegamento non raggiungibile: riprovo…');retryPeer()});
-  me.on('disconnected',()=>{if(peer===me)retryPeer()});
+   if(t==='browser-incompatible'){noRtc='Il browser di questa TV non permette il collegamento con i telefoni. Apri il gioco con Chrome (Android TV, Fire TV) o da un PC collegato alla TV.';ready=false;setStatus(noRtc);renderLobby(true);return}
+   ready=false;setStatus('Servizio di collegamento non raggiungibile: riprovo…');renderLobby(true);retryPeer()});
+  me.on('disconnected',()=>{if(peer===me){ready=false;setStatus('Collegamento al servizio perso: riprovo…');renderLobby(true);retryPeer()}});
   me.on('connection',onConn)}
  function retryPeer(){clearTimeout(retryT);retryT=setTimeout(()=>{if(!peer||peer.destroyed){peer=null;openPeer();return}if(peer.disconnected)try{peer.reconnect()}catch(x){}},Math.min(15000,800*Math.pow(2,retryN++)))}
  addEventListener('online',()=>{if(peer&&(peer.disconnected||peer.destroyed)){retryN=0;retryPeer()}});
@@ -1609,7 +1621,8 @@ const TV=(()=>{
     e.stopImmediatePropagation();e.preventDefault()}},true);
   setInterval(()=>{if(!lobbyEl.classList.contains('off'))renderLobby()},1000)}
  function renderLobby(qrToo){if(!lobbyEl)return;const q=s=>lobbyEl.querySelector(s);
-  if(code&&(qrToo||!q('.qr svg'))){try{const g=window.qrcode(0,'M');g.addData(padURL());g.make();q('.qr').innerHTML=g.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
+  if(!ready){q('.qr').innerHTML='<div class="qwait">'+(noRtc?'⚠️':'<i></i>Collegamento…')+'</div>';q('.code').textContent='····';q('.url').textContent=''}
+  else if(code&&(qrToo||!q('.qr svg'))){try{const g=window.qrcode(0,'M');g.addData(padURL());g.make();q('.qr').innerHTML=g.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
    q('.code').textContent=code;q('.url').textContent=padURL().replace(/^https?:\/\//,'')}
   const cap=captain();let h='';
   for(let i=0;i<4;i++){const p=pads[i],c=p&&p.ch!=null?PILOTS[p.ch]:null;
@@ -1687,7 +1700,7 @@ const TV=(()=>{
   debug:{pads:()=>pads.map((p,i)=>p&&{slot:i,on:p.on,fast:!!p.fast,n:p.n||0,rtt:p.rtt,g:p.g,b:p.b,ch:p.ch}),code:()=>code}}
 })();
 
-window.__game={get tv(){return TV.debug},dists(){return(TVR?TVR.cars:[car,...cpus]).map(c=>Math.floor((c.x-300)/PXM))},get state(){return state},get mode(){return mode},get dist(){return car?Math.floor((car.x-300)/PXM):0},get fuel(){return car?car.fuel:0},get crashed(){return car?car.crashed:0},get t(){return t},get race(){return raceInfo},get run(){return run},
+window.__game={get tv(){return TV.debug},get rs(){return RS},get px(){return cv.width+'x'+cv.height},dists(){return(TVR?TVR.cars:[car,...cpus]).map(c=>Math.floor((c.x-300)/PXM))},get state(){return state},get mode(){return mode},get dist(){return car?Math.floor((car.x-300)/PXM):0},get fuel(){return car?car.fuel:0},get crashed(){return car?car.crashed:0},get t(){return t},get race(){return raceInfo},get run(){return run},
  get dbg(){return car&&{W:car.W.map(w=>({gc:w.gc,w:+w.w.toFixed(1),R:+w.R.toFixed(1),ld:Math.round(w.ld),s:w.surf,vx:Math.round(w.vx),sl:Math.round(w.sl||0),fu:+(w.fu||0).toFixed(2)})),sl:+slopeAt(car.x).toFixed(2),a:+car.a.toFixed(2),vx:Math.round(car.vx),M:car.M,drive:car.drive,mu:car.mu,body:car.body}},get T(){return T},kick(vy,w){car.vy=vy;car.w=w;for(const wl of car.W)wl.vy=vy},tp(fr,i){const c=i?cpus[i-1]:car;if(c)place(c,300+(T.len-300)*fr)},get car(){return car&&{x:car.x,y:car.y,a:car.a,vx:car.vx,air:car.air}},SV:()=>SV};
 
 </script>
