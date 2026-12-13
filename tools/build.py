@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Costruisce dist/index.html (un solo file, tutto incluso) da src/index.html + assets/.
+Uso: python3 tools/build.py"""
+import base64, json, os, glob
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+A = lambda *p: os.path.join(ROOT, 'assets', *p)
+def uri(path, mime):
+    return f'data:{mime};base64,' + base64.b64encode(open(path, 'rb').read()).decode()
+src = open(os.path.join(ROOT, 'src', 'index.html'), encoding='utf-8').read()
+for f in glob.glob(A('fonts', '*.woff2')):
+    name = os.path.basename(f)[:-6]
+    src = src.replace(f'@FONT:{name}@', uri(f, 'font/woff2'))
+meta = json.load(open(A('piloti.json') if os.path.exists(A('piloti.json')) else A('piloti-orig.json')))
+spr = {}
+for pid in sorted(meta):
+    spr[pid] = {'img': uri(A('piloti', pid + '.webp'), 'image/webp'), 'por': uri(A('piloti', pid + '-por.webp'), 'image/webp')}
+    spr[pid].update(meta[pid])
+src = src.replace('/*@SPR@*/', 'const SPR=' + json.dumps(spr, separators=(',', ':'), ensure_ascii=False) + ';')
+bg = {os.path.basename(f)[:-5]: uri(f, 'image/webp') for f in sorted(glob.glob(A('sfondi', '*.webp')))}
+src = src.replace('/*@BGPAINT@*/', 'const BGPAINT=' + json.dumps(bg) + ';')
+obj = {os.path.basename(f)[:-5]: uri(f, 'image/webp') for f in sorted(glob.glob(A('oggetti', '*.webp')))}
+src = src.replace('/*@ASSETS@*/', 'const ASSETS=' + json.dumps(obj) + ';')
+assert '@FONT:' not in src and '/*@' not in src
+os.makedirs(os.path.join(ROOT, 'dist'), exist_ok=True)
+open(os.path.join(ROOT, 'dist', 'index.html'), 'w', encoding='utf-8').write(src)
+print('dist/index.html', round(len(src.encode()) / 1048576, 2), 'MiB')
