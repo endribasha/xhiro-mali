@@ -15,6 +15,7 @@ spr = {}
 for pid in sorted(meta):
     spr[pid] = {'img': uri(A('piloti', pid + '.webp'), 'image/webp'), 'por': uri(A('piloti', pid + '-por.webp'), 'image/webp')}
     spr[pid].update(meta[pid])
+    if os.path.exists(A('piloti', pid + '-hat.webp')): spr[pid]['hatimg'] = uri(A('piloti', pid + '-hat.webp'), 'image/webp')
 src = src.replace('/*@SPR@*/', 'const SPR=' + json.dumps(spr, separators=(',', ':'), ensure_ascii=False) + ';')
 bg = {os.path.basename(f)[:-5]: uri(f, 'image/webp') for f in sorted(glob.glob(A('sfondi', '*.webp')))}
 src = src.replace('/*@BGPAINT@*/', 'const BGPAINT=' + json.dumps(bg) + ';')

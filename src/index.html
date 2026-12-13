@@ -264,7 +264,7 @@ const BGRIDGE={"theth": [250, 257, 260, 341, 342, 351, 349, 344, 330, 330, 311, 
 /*@ASSETS@*/
 'use strict';
 /* =========================================================================
-   XHIRO MALI · gioco 2D tipo Hill Climb con i 16 piloti di Xhiro Kart
+   XHIRO MALI · gioco 2D tipo Hill Climb con i 18 piloti di Xhiro Kart
    Fisica: telaio rigido + ruote su molla, attrito a impulsi, passo fisso 1/120 con 4 sottopassi.
    Mondo: y verso il basso (come il canvas). 40 px = 1 m.
    ========================================================================= */
@@ -281,27 +281,29 @@ const DX=8,PXM=40,G=620,STEP=1/120,SUB=4;
 const INK='#1A1A1A',RED='#E41E20',SUN='#FFC93C',SKY='#3FA7FF',GRASS='#5DD39E',ROOF='#FF8A3D',LIME='#F6F1E7';
 
 /* ---------------- dati: piloti e mondi (dalla bibbia di Xhiro) ---------------- */
-// st: velocità, accelerazione, sterzata, peso (Xhiro Kart). cost<0 = si sblocca solo battendola come boss.
+// st: velocità, accelerazione, sterzata, peso (Xhiro Kart). Stesso ordine e stessi piloti del menu di Xhiro Kart.
+// Sprite: rendering di fianco dei kart 3D di Xhiro Kart (tools/side.py + tools/sprites.py), stessa scala per tutti.
 const PILOTS=[
  {id:'skenderbeu',name:'Skënderbeu',prof:'Equilibrato',st:[1,1,1,1.1],cost:0,hat:'helm',col:'#E41E20'},
  {id:'teuta',name:'Teuta',prof:'Velocità',st:[1.03,.92,.95,.95],cost:700,hat:'band',col:'#2B59C3'},
  {id:'genti',name:'Genti',prof:'Accelerazione',st:[.99,1.18,1.03,1],cost:1100,hat:'crown',col:'#6A3FA0'},
  {id:'alipasha',name:'Ali Pashë',prof:'Pesante',st:[1.02,.88,.91,1.45],cost:0,hat:'turban',col:'#1F6B4A'},
- {id:'kulshedra',name:'Kulshedra',prof:'Velocità',st:[1.03,.92,.94,1.25],cost:2600,hat:'none',col:'#2E3B2F'},
+ {id:'kulshedra',name:'Kuçedra',prof:'Velocità',st:[1.03,.92,.94,1.25],cost:2600,hat:'none',col:'#2E3B2F'},
  {id:'zana',name:'Zana',prof:'Sterzata',st:[.99,1.05,1.2,.85],cost:0,hat:'flower',col:'#5DD39E'},
  {id:'babatomor',name:'Baba Tomor',prof:'Pesante · slitta',st:[1.02,.87,.9,1.6],cost:2000,hat:'snow',col:'#8E8A84',special:'sled'},
- {id:'drangue',name:'Drangue',prof:'Accelerazione',st:[.99,1.17,1.04,1],cost:1500,hat:'feather',col:'#2F6FE0'},
- {id:'shtriga',name:'Shtriga',prof:'Magia',st:[1.02,1.02,1.06,.9],cost:-1,hat:'none',col:'#7A3FB5',special:'cauldron'},
+ {id:'drangue',name:'Drangue',prof:'Accelerazione',st:[.99,1.17,1.04,1],cost:1500,hat:'plis',col:'#2F6FE0'},
  {id:'tereza',name:'Nënë Tereza',prof:'Sterzata',st:[.99,1.06,1.18,.85],cost:900,hat:'hearts',col:'#2B6FD6'},
  {id:'kostandini',name:'Kostandini',prof:'Velocità',st:[1.03,.9,.96,1],cost:1800,hat:'plis',col:'#7FB2C9'},
  {id:'qemali',name:'Ismail Qemali',prof:'Equilibrato',st:[1,1,1.02,1.05],cost:1300,hat:'fez',col:'#1D1D22'},
  {id:'boletini',name:'Isa Boletini',prof:'Pesante',st:[1.02,.87,.9,1.55],cost:1600,hat:'plisTall',col:'#6B3A22'},
- {id:'shote',name:'Nora e Kelmendit',prof:'Velocità',st:[1.03,.94,.97,.95],cost:2300,hat:'none',col:'#C9A24A'},   // id storico scambiato: si usa il nome
- {id:'nora',name:'Shote Galica',prof:'Sterzata',st:[.99,1.04,1.19,.85],cost:2900,hat:'flowers',col:'#E41E20'},   // id storico scambiato: si usa il nome
- {id:'mamica',name:'Mamica',prof:'Accelerazione',st:[.99,1.17,1.05,.95],cost:3300,hat:'circlet',col:'#B5121B'}];
-// riquadri del copricapo negli sprite originali [x0,y0,x1,y1]: tolto dallo sprite quando vola via
-const HATBOX={skenderbeu:[250,0,470,150],genti:[280,20,470,115],alipasha:[250,10,460,135],kostandini:[180,80,300,160],qemali:[265,35,420,115],boletini:[225,15,390,240]};
-const PIL={};PILOTS.forEach(p=>{PIL[p.id]=p;const s=SPR[p.id];p.k=118*Math.sqrt(s.src/860)/s.w});
+ {id:'shote',name:'Shote Galica',prof:'Velocità',st:[1.03,.94,.97,.95],cost:2300,hat:'none',col:'#C9A24A'},
+ {id:'nora',name:'Nora e Kelmendit',prof:'Sterzata',st:[.99,1.04,1.19,.85],cost:2900,hat:'flowers',col:'#E41E20'},
+ {id:'mamica',name:'Mamica',prof:'Accelerazione',st:[.99,1.17,1.05,.95],cost:3300,hat:'circlet',col:'#B5121B'},
+ {id:'jovanbregu',name:'Jovan Bregu',prof:'Equilibrato',st:[1,1.02,1.01,1.1],cost:1200,hat:'none',col:'#C46A2F'},
+ {id:'ollga',name:'Teto Ollga',prof:'Pesante',st:[1.02,.9,.93,1.35],cost:2100,hat:'none',col:'#7A1F2B'},
+ {id:'bukura',name:'E Bukura e Dheut',prof:'Sterzata',st:[.99,1.05,1.17,.85],cost:3600,hat:'circlet',col:'#2F7A3A'}];
+// k = pixel del mondo per pixel dello sprite (uguale per tutti: gomme della stessa misura, come in Kart)
+const PIL={};PILOTS.forEach(p=>{PIL[p.id]=p;const s=SPR[p.id];p.k=s.k||118*Math.sqrt(s.src/860)/s.w});
 const UPN=['Motore','Gomme','Sospensioni','Serbatoio'],UPC=[60,140,300,600,1100];
 const upCost=(p,l)=>PROVA?0:Math.round(UPC[l]*(1+Math.max(0,PIL[p].cost)/3500)/10)*10;
 
@@ -317,7 +319,7 @@ const WORLDS=[
   sky:['#2f9dff','#7fd0ff','#d8f6ff'],ground:['#e0b978','#c99b5c'],top:'#f4dda0',topD:'#d8b86e',cpu:['kulshedra','mamica','shote']},
  {id:'shkoder',name:'Shkodër',desc:'Neve sul castello di Rozafa: ghiaccio e ponte di Mesi',cost:5000,
   t:{amp:[100,240],wl:[780,220,120],a2:[32,74],a3:[12,38],trend:-.035,maxA:[24,32],surf:3},
-  sky:['#7d9ccf','#b5c9e6','#eef3fa'],ground:['#7c6a63','#5e4f4a'],top:'#ffffff',topD:'#c7d7ef',cpu:['boletini','babatomor','shtriga']},
+  sky:['#7d9ccf','#b5c9e6','#eef3fa'],ground:['#7c6a63','#5e4f4a'],top:'#ffffff',topD:'#c7d7ef',cpu:['bukura','babatomor','kulshedra']},
  {id:'durres',base:'ksamil',fx:'sunset',name:'Durrës',desc:"Tramonto sull'Adriatico: torre veneziana, anfiteatro e porto",cost:6000,
   t:{amp:[70,180],wl:[900,240,120],a2:[28,66],a3:[10,32],trend:-.01,maxA:[22,30],surf:2},
   sky:['#5a6bb8','#e98a7a','#ffd29a'],ground:['#d9a96c','#b98652'],top:'#f0cf92',topD:'#c99a5e',cpu:['qemali','teuta','boletini']},
@@ -421,8 +423,10 @@ PILOTS.forEach(p=>{const s=SPR[p.id],im=new Image();im.onload=()=>{
   const hidden=!!p.special,wheels=[];
   if(!hidden){g.globalCompositeOperation='destination-out';for(const [x,y,r] of s.wh){g.beginPath();g.arc(x,y,r*.985,0,TAU);g.fill()}
    for(const [x,y,r] of s.wh){const rr2=Math.ceil(r*1.03),c=document.createElement('canvas');c.width=c.height=rr2*2;const h=c.getContext('2d');h.beginPath();h.arc(rr2,rr2,r*1.03,0,TAU);h.clip();h.drawImage(im,-(x-rr2),-(y-rr2));wheels.push(c)}}
-  let nohat=null;const hb=HATBOX[p.id];if(hb){const f=s.w/s.src;nohat=document.createElement('canvas');nohat.width=s.w;nohat.height=s.h;const h2=nohat.getContext('2d');h2.drawImage(body,0,0);h2.globalCompositeOperation='destination-out';h2.beginPath();h2.ellipse((hb[0]+hb[2])/2*f,(hb[1]+hb[3])/2*f,(hb[2]-hb[0])/2*f*1.04,(hb[3]-hb[1])/2*f*1.04,0,0,TAU);h2.fill()}
-  PIMG[p.id]={body,wheels,img:im,nohat};if(--imgsLeft===0)onReady()};im.src=s.img});
+  // copricapo: immagine a parte (stessi pixel dello sprite); il corpo senza cappello si ottiene togliendola
+  let nohat=null,hat=null;const done=()=>{PIMG[p.id]={body,wheels,img:im,nohat,hat};if(--imgsLeft===0)onReady()};
+  if(s.hat&&s.hatimg){hat=new Image();hat.onload=()=>{nohat=document.createElement('canvas');nohat.width=s.w;nohat.height=s.h;const h2=nohat.getContext('2d');h2.drawImage(body,0,0);
+    h2.globalCompositeOperation='destination-out';for(let i=0;i<3;i++)h2.drawImage(hat,s.hat[0],s.hat[1]);done()};hat.src=s.hatimg}else done()};im.src=s.img});
 
 /* ---------------- arte comune: byrek, xhezve, persone, capre, bandiere ---------------- */
 const ART={};
@@ -658,7 +662,7 @@ function makeCar(pid,lv,x,cpu){
  const M=peso,L=sp.w*k,Hh=(wy-sp.hd[1])*k*1.4,sc=9;
  const c={pid,P,k,cpu,comX,comY,M,I:M*(L*L+Hh*Hh)/12*.7,x,y:0,a:0,vx:0,vy:0,w:0,
   vmax:520*(1+(vel-1)*6)*(1+.06*lv[0]),drive:.62*G*(M+.24*Math.sqrt(M))*(1+(acc-1)*1.3)*(1+.1*lv[0]),mu:(1+(ster-1)*1.4)*(1+.07*lv[1]),
-  sc,kS:M*G*.5/sc*(1+.05*lv[2]),air:0,airT:0,rot:0,flips:0,grounded:0,body:0,crashed:0,upT:0,inv:0,gmul:P.special==='cauldron'?.86:1,
+  sc,kS:M*G*.5/sc*(1+.05*lv[2]),air:0,airT:0,rot:0,flips:0,grounded:0,body:0,crashed:0,upT:0,inv:0,gmul:1,
   airAcc:8*(1+(ster-1)*2.2)*(1+.05*lv[2])/Math.sqrt(M),react:.3,ev:[],tank:24+4*lv[3],fuel:1,lastLand:0,maxV:0,bumpT:0,
   W:wh.map(w=>{const R=w.sr*k,m=.12*Math.sqrt(M);return{ax:(w.sx-comX)*k,ay:(w.sy-comY)*k,R,m,I:.5*m*R*R,x:0,y:0,vx:0,vy:0,w:0,rot:0,gc:0,surf:0,ld:0}}),
   hd:{x:(sp.hd[0]-comX)*k,y:(sp.hd[1]-comY)*k,r:sp.hd[2]*k*.82},hull:[]};
@@ -758,9 +762,9 @@ function crash(c,hx,hy){if(c.crashed)return;c.crashed=1;
   burst(hx,hy,20,{min:60,max:220,p:{col:'#e8dcc4',grav:300,drag:.95,kind:1}});
   if(mode==='adv'){run.endT=1.9;run.why='crash'}else{raceInfo.crashes++;c.resp=1.5}}
  else{c.resp=1.4}}
-function makeHat(c,x,y){const co=Math.cos(c.a),si=Math.sin(c.a),hb=HATBOX[c.pid],sp=SPR[c.pid];let r=c.hd.r*.55,hx=x,hy=y;
- if(hb){const f=sp.w/sp.src,lx=((hb[0]+hb[2])/2*f-c.comX)*c.k,ly=((hb[1]+hb[3])/2*f-c.comY)*c.k;hx=c.x+lx*co-ly*si;hy=c.y+lx*si+ly*co;r=(hb[2]-hb[0])/2*f*c.k*1.15;c.hatOff=1}
- return{type:c.P.hat,x:hx,y:hy,vx:c.vx*.4+rr(-60,60),vy:-280,a:c.a,w:rr(-9,9),r,t:0,col:c.P.col}}
+function makeHat(c,x,y){const co=Math.cos(c.a),si=Math.sin(c.a),hb=SPR[c.pid].hat,im=PIMG[c.pid];let r=c.hd.r*.55,hx=x,hy=y,img=null,hw=0,hh2=0;
+ if(hb&&im.hat){const lx=(hb[0]+hb[2]/2-c.comX)*c.k,ly=(hb[1]+hb[3]/2-c.comY)*c.k;hx=c.x+lx*co-ly*si;hy=c.y+lx*si+ly*co;hw=hb[2]*c.k;hh2=hb[3]*c.k;r=Math.min(hw,hh2)*.42;img=im.hat;c.hatOff=1}
+ return{type:c.P.hat,img,hw,hh:hh2,x:hx,y:hy,vx:c.vx*.4+rr(-60,60),vy:-280,a:c.a,w:rr(-9,9),r,t:0,col:c.P.col}}
 
 /* ---------------- aggiornamento ---------------- */
 function update(dt){t+=dt;
@@ -799,8 +803,7 @@ function simCars(dt,pi,ci){const h=dt/SUB;
  for(let s=0;s<SUB;s++){stepCar(car,h,pi[0]&&!car.crashed,pi[1]&&!car.crashed);if(cpu)stepCar(cpu,h,ci[0]&&!cpu.crashed,ci[1]&&!cpu.crashed)}
  for(const c of cpu?[car,cpu]:[car]){c.inv-=dt;upsideCheck(c,dt);handleEv(c);
   // polvere dalle ruote in spinta
-  for(const wl of c.W){if(wl.gc&&(pi[0]||c!==car)&&Math.abs(wl.w*wl.R-(wl.vx))>40){if(c===car&&T.wi<3&&wl.surf!==1&&wl.surf!==4&&rnd()<.045&&asOk('dust3'))part({x:wl.x,y:wl.y+wl.R+2,vx:-Math.sign(wl.w)*rr(30,70),vy:-rr(5,20),life:rr(.45,.7),size:rr(16,24),kind:9,img:'dust'+(3+(rnd()*3|0)),flip:wl.w>0,drag:.92});else if(rnd()<.4)dust(wl.x,wl.y+wl.R,wl.surf,-Math.sign(wl.w))}}
-  if(c.P.special==='cauldron'&&rnd()<.5)part({x:c.x+rr(-14,14),y:c.y+28*Math.cos(c.a),vx:rr(-20,20),vy:rr(20,60),life:rr(.25,.5),size:rr(2,4),col:'#9dff5a',kind:3})}
+  for(const wl of c.W){if(wl.gc&&(pi[0]||c!==car)&&Math.abs(wl.w*wl.R-(wl.vx))>40){if(c===car&&T.wi<3&&wl.surf!==1&&wl.surf!==4&&rnd()<.045&&asOk('dust3'))part({x:wl.x,y:wl.y+wl.R+2,vx:-Math.sign(wl.w)*rr(30,70),vy:-rr(5,20),life:rr(.45,.7),size:rr(16,24),kind:9,img:'dust'+(3+(rnd()*3|0)),flip:wl.w>0,drag:.92});else if(rnd()<.4)dust(wl.x,wl.y+wl.R,wl.surf,-Math.sign(wl.w))}}}
  if(car===null)return;
  AU.engine(state==='play'||state==='count',clamp(Math.abs(car.W[1].w*car.W[1].R)/car.vmax,0,1),pi[0]&&!car.crashed&&car.fuel>0?1:0,48+30/car.M)}
 function dust(x,y,s,dir){const c=['#c8a27a','#dff3ff','#efd9a3','#ffffff','#b48a5c','#b5a58f'][s];part({x,y,vx:dir*rr(40,140),vy:-rr(30,110),life:rr(.35,.7),size:rr(3,7),col:c,drag:.9,grav:-20,kind:1})}
@@ -831,7 +834,7 @@ function endAdventure(){if(state!=='play')return;state='over';AU.engine(0,0,0,50
  setTimeout(()=>{show('sOver');$('oAgain').focus()},nb?200:100);if(nb){cheer=2;AU.cheer();confetti(car.x,car.y-60,60)}hidePlayUi()}
 function finishRace(){const ri=raceInfo,win=!ri.cpuT||ri.t<ri.cpuT,wi=ri.wi,first=SV.cup[wi]<=ri.ri;
  setTimeout(()=>{state='over';AU.engine(0,0,0,50);let rew=0,cupWon=false,unlock='';
-  if(win){rew=Math.round([60,90,150][ri.ri]*(1+wi*.5)*(first?1:.35));if(first){SV.cup[wi]=ri.ri+1;if(ri.ri===2){cupWon=true;rew+=300*(1+wi);if(wi<WORLDS.length-1&&!SV.wo[wi+1]){SV.wo[wi+1]=1;unlock=WORLDS[wi+1].name}if(ri.op==='shtriga'&&!SV.own.shtriga){SV.own.shtriga=1;unlock='Shtriga'}}}}
+  if(win){rew=Math.round([60,90,150][ri.ri]*(1+wi*.5)*(first?1:.35));if(first){SV.cup[wi]=ri.ri+1;if(ri.ri===2){cupWon=true;rew+=300*(1+wi);if(wi<WORLDS.length-1&&!SV.wo[wi+1]){SV.wo[wi+1]=1;unlock=WORLDS[wi+1].name}}}}
   const gd=SV.gh[ri.gk];if(!gd||ri.t<gd.t)SV.gh[ri.gk]={p:SV.sel,t:+ri.t.toFixed(2),f:ghostRec};
   rew+=run.by;SV.by+=rew;save();
   $('rrTitle').textContent=win?'FITORE!':'HUMBE!';$('rrTitle').style.color=win?'':'#b9161a';
@@ -1011,6 +1014,7 @@ function drawCar(c){const im=PIMG[c.pid];const s=c.k,bd=c.hatOff&&im.nohat?im.no
 function drawCarAt(pid,x,y,a){const im=PIMG[pid],P=PIL[pid],sp=SPR[pid],s=P.k,wh=sp.wh,wy=(wh[0][1]+wh[1][1])/2,comX=(wh[0][0]+wh[1][0])/2-sp.w*.02,comY=wy-(wy-sp.hd[1])*.3*clamp(1.1/P.st[3],.8,1.2);
  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.drawImage(im.img,-comX*s,-comY*s,sp.w*s,sp.h*s);ctx.restore()}
 function drawHat(hh){ctx.save();ctx.translate(hh.x,hh.y);ctx.rotate(hh.a);const r=hh.r;
+ if(hh.img){ctx.drawImage(hh.img,-hh.hw/2,-hh.hh/2,hh.hw,hh.hh);ctx.restore();return}
  switch(hh.type){
   case'plis':case'plisTall':{const h=hh.type==='plisTall'?r*1.5:r*1.1;ctx.beginPath();ctx.moveTo(-r,r*.5);ctx.lineTo(-r*.9,-h+r*.5);ctx.quadraticCurveTo(0,-h,r*.9,-h+r*.5);ctx.lineTo(r,r*.5);ctx.closePath();ctx.fillStyle='#fbfaf5';ctx.fill();ol(ctx,1.6);break}
   case'fez':{ctx.beginPath();ctx.moveTo(-r,r*.5);ctx.lineTo(-r*.8,-r*.7);ctx.lineTo(r*.8,-r*.7);ctx.lineTo(r,r*.5);ctx.closePath();ctx.fillStyle='#22201f';ctx.fill();ol(ctx,1.4);break}
@@ -1046,7 +1050,7 @@ function renderGarage(){const p=PIL[gSel],own=!!SV.own[gSel],lv=lvOf(gSel);
  $('gStats').innerHTML=bars.map(([n,x])=>`<span>${n}</span><div class="sbar"><b style="width:${clamp(x,.08,1)*100}%"></b></div>`).join('');
  $('gUpg').innerHTML=UPN.map((n,i)=>{const l=lv[i],mx=l>=5,c=mx?0:upCost(gSel,l),poor=!mx&&c>SV.by;return`<button class="up${mx?' max':''}${poor?' poor':''}" data-u="${i}" ${own?'':'disabled style="opacity:.5"'}><span>${n}</span><span class="pips">${[0,1,2,3,4].map(k=>`<i class="${k<l?'on':''}"></i>`).join('')}</span><span class="cost">${mx?'MAX':`<i></i>${c}`}</span></button>`}).join('');
  $('gGrid').innerHTML=PILOTS.map(q=>{const o=!!SV.own[q.id];return`<button class="card${q.id===gSel?' sel':''}${o?'':' lock'}" data-p="${q.id}" aria-label="${q.name}"><img src="${SPR[q.id].por}" alt="">${o?'':`<span class="pr">${q.cost<0?'BOSS':q.cost}</span>`}</button>`}).join('');
- const b=$('gAct');if(own){b.textContent=after?'GIOCA':'SCEGLI';b.disabled=false;b.className='btn r s'}else if(p.cost<0){b.textContent='BATTILA A SHKODËR';b.disabled=true;b.className='btn s'}else{b.textContent='COMPRA '+p.cost;b.disabled=SV.by<p.cost;b.className='btn y s'}
+ const b=$('gAct');if(own){b.textContent=after?'GIOCA':'SCEGLI';b.disabled=false;b.className='btn r s'}else{b.textContent='COMPRA '+p.cost;b.disabled=SV.by<p.cost;b.className='btn y s'}
  updByrek()}
 $('gGrid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;gSel=c.dataset.p;AU.pop();renderGarage()});
 $('gUpg').addEventListener('click',e=>{const u=e.target.closest('.up');if(!u||!SV.own[gSel])return;const i=+u.dataset.u,lv=lvOf(gSel);if(lv[i]>=5)return;const c=upCost(gSel,lv[i]);
@@ -1064,13 +1068,13 @@ function worlds(m){wMode=m;$('wTitle').textContent=m==='adv'?'AVVENTURA':'COPPE'
  $('wPor').src=SPR[SV.sel].por;$('wPName').textContent=PIL[SV.sel].name;show('sWorld');if(!L.onwheel)L.onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){L.scrollLeft+=e.deltaY;e.preventDefault()}}}
 $('wPilot').onclick=()=>garage(()=>worlds(wMode),()=>worlds(wMode));$('wBack').onclick=()=>show('sTitle');
 function showCup(wi){cupW=wi;const w=WORLDS[wi];$('cTitle').textContent='COPPA DI '+w.name.toUpperCase();$('cSub').textContent='Vinci le tre gare in fila. Il fantasma è il tuo tempo migliore.';
- $('cList').innerHTML=w.cpu.map((op,ri)=>{const done=SV.cup[wi]>ri,open=PROVA||SV.cup[wi]>=ri,boss=!PROVA&&op==='shtriga';return`<button class="panel race${done?' done':''}${open?'':' lock'}${boss?' boss':''}" data-r="${ri}"><span class="rn">GARA ${ri+1}${boss?' · BOSS':''}</span><img src="${SPR[op].por}" alt=""><span class="rd">contro ${PIL[op].name}</span><span class="rd">${RACE_LEN[ri]} m · ${done?'vinta ✓':open?'da correre':'bloccata'}</span>${SV.gh[wi+'-'+ri]?`<span class="rd">miglior tempo ${SV.gh[wi+'-'+ri].t.toFixed(2)} s</span>`:''}</button>`}).join('');
+ $('cList').innerHTML=w.cpu.map((op,ri)=>{const done=SV.cup[wi]>ri,open=PROVA||SV.cup[wi]>=ri,boss=false;return`<button class="panel race${done?' done':''}${open?'':' lock'}${boss?' boss':''}" data-r="${ri}"><span class="rn">GARA ${ri+1}${boss?' · BOSS':''}</span><img src="${SPR[op].por}" alt=""><span class="rd">contro ${PIL[op].name}</span><span class="rd">${RACE_LEN[ri]} m · ${done?'vinta ✓':open?'da correre':'bloccata'}</span>${SV.gh[wi+'-'+ri]?`<span class="rd">miglior tempo ${SV.gh[wi+'-'+ri].t.toFixed(2)} s</span>`:''}</button>`}).join('');
  $('cPor').src=SPR[SV.sel].por;$('cPName').textContent=PIL[SV.sel].name;$('sCup').dataset.from=1;show('sCup')}
 $('cList').addEventListener('click',e=>{const r=e.target.closest('.race');if(!r)return;const ri=+r.dataset.r;if(!PROVA&&SV.cup[cupW]<ri){toast('Prima vinci la gara precedente');return}AU.pop();startRace(cupW,ri)});
 $('cPilot').onclick=()=>garage(()=>showCup(cupW),()=>showCup(cupW));$('cBack').onclick=()=>worlds('cup');
 $('bAdv').onclick=()=>{audioGesture();worlds('adv')};$('bCup').onclick=()=>{audioGesture();worlds('cup')};
 // scelta del pilota nella home: frecce tra i piloti posseduti, la carta apre il garage; il veicolo nello sfondo è quello scelto
-function titlePilot(){const p=PIL[SV.sel],own=PILOTS.filter(q=>SV.own[q.id]);$('tPor').src=SPR[SV.sel].por;$('tName').textContent=p.name;$('tProf').textContent=p.prof+' · '+own.length+'/16 piloti'}
+function titlePilot(){const p=PIL[SV.sel],own=PILOTS.filter(q=>SV.own[q.id]);$('tPor').src=SPR[SV.sel].por;$('tName').textContent=p.name;$('tProf').textContent=p.prof+' · '+own.length+'/'+PILOTS.length+' piloti'}
 function cyclePilot(d){audioGesture();const own=PILOTS.filter(q=>SV.own[q.id]).map(q=>q.id);let i=own.indexOf(SV.sel);SV.sel=own[(i+d+own.length)%own.length];save();AU.pop();titlePilot();startDemo()}
 $('tPrev').onclick=()=>cyclePilot(-1);$('tNext').onclick=()=>cyclePilot(1);$('tPilot').onclick=()=>{audioGesture();garage(()=>{titlePilot();startDemo();show('sTitle')},()=>show('sTitle'))};
 $('wChange').onclick=()=>garage(()=>worlds(wMode),()=>worlds(wMode));
