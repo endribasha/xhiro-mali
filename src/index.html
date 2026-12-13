@@ -307,7 +307,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
 <script>
 /* ===== Pubblicità Google AdSense =====
    Lo stesso modulo è in Xhiro Kart (src/scripts/06-ads.js) e in Xhiro Mali (src/index.html): se lo cambi, cambialo in tutti e due.
-   Spente finché ADS.client è vuoto. Si accendono solo sul sito (endribasha.com) o con ?adtest.
+   Spente finché ADS.accese è falso (va messo a true solo quando Google ha approvato il sito e il messaggio di consenso
+   per l'Europa è pubblicato) e finché manca ADS.client. Poi si accendono solo sul sito (endribasha.com); con ?adtest anche prima.
    - XAD.brk(nome): pubblicità a schermo intero quando il giocatore lascia i risultati di una gara
      (H5 Games Ads, Ad Placement API, tipo 'next'). Decide Google se mostrarla; tra due passano almeno ADS.freq.
    - XAD.menu(schermata, altri, ordine): banner 320x50 nel menù, in basso (ordine dei posti da provare: r destra, l sinistra, c centro),
@@ -318,10 +319,11 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
    Spente anche sui televisori e sulle console (col telecomando si rischiano clic per sbaglio sugli annunci).
    URL: ?noads spente · ?adtest modalità di prova di Google · ?adsim pubblicità finte, per provare il gioco senza rete */
 (function () {
-  var ADS = { client: '', menuSlot: '', freq: '45s' };   // client: 'ca-pub-…' dell'account AdSense · menuSlot: id dell'unità display 320x50
+  var ADS = { client: 'ca-pub-6049267091457261', menuSlot: '', freq: '45s', accese: false };
+  // client: ID editore AdSense di Endri (pubblico: è anche in ads.txt) · menuSlot: data-ad-slot dell'unità display 320x50 · accese: vedi sopra
   var Q = new URLSearchParams(location.search), test = Q.has('adtest'), sim = Q.has('adsim');
   var tv = /SmartTV|SMART-TV|Tizen|Web0S|webOS|NetCast|BRAVIA|HbbTV|\bAFT[A-Z]|Android ?TV|GoogleTV|CrKey|Roku|VIDAA|Hisense|NETTV|PhilipsTV|Large Screen|AppleTV|Xbox|PlayStation|Nintendo/i.test(navigator.userAgent);
-  var on = !Q.has('noads') && !tv && (sim || (!!ADS.client && (test || /(^|\.)endribasha\.com$/.test(location.hostname))));
+  var on = !Q.has('noads') && !tv && (sim || (!!ADS.client && (test || (ADS.accese && /(^|\.)endribasha\.com$/.test(location.hostname)))));
   var X = window.XAD = { on: on, banner: on && (sim || !!ADS.menuSlot), hold: false, onHold: null, label: 'Annunci pubblicitari', log: [] };   // Google ammette solo "Annunci pubblicitari" o "Link sponsorizzati"
   var loaded = false, ready = false, busy = false, snd = true, boxes = [], dog = 0;
   window.adsbygoogle = window.adsbygoogle || [];
