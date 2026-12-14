@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Video brevi della campagna social (promo/clickbait/, ignorata da git), ripresi dal gioco vero.
-1080x1920, 30 fps, senza audio (la musica si sceglie nell'app). Gancio in alto (albanese grande, italiano sotto),
+1080x1920, 30 fps, senza audio (la musica si sceglie nell'app). Gancio in alto, solo in albanese,
 gioco al centro, logo e «link në bio» in basso, fuori dalle fasce coperte dall'interfaccia di Instagram e TikTok.
 Uso: python3 tools/build.py && python3 tools/clickbait.py [1 2 3 4 5]   (senza numeri: tutti)
   1 qyteti   La tua città è nel gioco? (12 città in 9 secondi)
@@ -28,10 +28,10 @@ async def png(b, body, w, h, name, bg='transparent'):
     await pg.set_content(f'<html><head><style>{CSS}body{{width:{w}px;height:{h}px;background:{bg}}}</style></head><body>{body}</body></html>')
     await pg.wait_for_timeout(300); p = os.path.join(TMP, name + '.png'); await pg.screenshot(path=p, omit_background=bg == 'transparent'); await pg.close(); return p
 
-def hook(sq, it, size=118, top=250):
-    """gancio: albanese grande, italiano sotto (fascia alta 0-600)"""
+def hook(sq, sub='', size=118, top=250):
+    """gancio in albanese (fascia alta 0-600); sub = seconda riga più piccola, facoltativa"""
     return (f'<div class="ab H" style="left:30px;right:30px;top:{top}px;font-size:{size}px">{sq}</div>'
-            f'<div class="ab I" style="left:40px;right:40px;bottom:34px;font-size:50px">{it}</div>')
+            + (f'<div class="ab I" style="left:40px;right:40px;bottom:34px;font-size:54px">{sub}</div>' if sub else ''))
 
 async def bottom(b):
     """fascia bassa 1520-1920: invito e bollino"""
@@ -97,14 +97,13 @@ async def main():
             parts = []
             for k, (w, nm, pid) in enumerate(cities):
                 v, _ = await record(b, f'go=adv&w={w}&pilot={pid}&bot&seed=4', .75, f'q{w}', skip=1.6)
-                top = await png(b, hook('Qyteti yt është<br>në lojë?', 'La tua città è nel gioco?', 104, 120)
+                top = await png(b, hook('Qyteti yt është<br>në lojë?', '', 104, 120)
                                 + f'<div class="tag" style="left:50%;transform:translateX(-50%) rotate(-3deg);top:345px;font-size:76px;background:#fff;color:{INK}">{nm}</div>'
                                 + f'<div class="ab I" style="right:40px;top:40px;font-size:40px">{k + 1}/12</div>', 1080, 600, f'tq{w}')
                 parts.append(clip(v, 0, .75, top, bot, f'q{w}'))
             end = await card(b, f'''<div class="ab H" style="left:40px;right:40px;top:380px;font-size:150px">NUK E<br>GJETE?</div>
-                <div class="ab I" style="left:40px;right:40px;top:740px;font-size:64px">Non l'hai trovata?</div>
                 <div class="ab H" style="left:40px;right:40px;top:930px;font-size:120px;color:#fff">SHKRUAJE<br>👇</div>
-                <div class="ab I" style="left:40px;right:40px;top:1240px;font-size:54px">Scrivila nei commenti</div>
+                <div class="ab I" style="left:40px;right:40px;top:1240px;font-size:54px">Shkruaje në komente</div>
                 <img src="{badge}" style="position:absolute;left:50%;top:1420px;width:240px;transform:translateX(-50%) rotate(-6deg)">''', 'end1', SUN)
             parts.append(clip(None, 0, 2.2, None, None, 'q-end', still=end))
             join(parts, '1-qyteti-yt.mp4')
@@ -120,9 +119,9 @@ async def main():
                 print(f'  {nm}: {"in cima" if ok else "ribaltato"} {st[-1]}', flush=True)
                 mark = (f'<div class="tag" style="right:40px;top:40px;font-size:64px;background:{GREEN};color:{INK}">✓</div>' if ok else
                         f'<div class="tag" style="right:40px;top:40px;font-size:64px;background:{RED};color:#fff">✗</div>')
-                top = await png(b, hook('3 NGA 4<br>RRËZOHEN KËTU', '3 su 4 si ribaltano qui', 112, 150)
+                top = await png(b, hook('3 NGA 4<br>RRËZOHEN KËTU', '', 112, 150)
                                 + f'<div class="tag" style="left:40px;top:40px;font-size:52px;background:#fff;color:{INK}">{k + 1}. {nm}</div>', 1080, 600, f'tr{k}')
-                top_done = await png(b, hook('3 NGA 4<br>RRËZOHEN KËTU', '3 su 4 si ribaltano qui', 112, 150)
+                top_done = await png(b, hook('3 NGA 4<br>RRËZOHEN KËTU', '', 112, 150)
                                 + f'<div class="tag" style="left:40px;top:40px;font-size:52px;background:#fff;color:{INK}">{k + 1}. {nm}</div>' + mark, 1080, 600, f'trd{k}')
                 cut = next((i for i, s in enumerate(st) if s[1]), None)
                 if ok:  # dal momento in cui arriva ai piedi della salita (52 m) a 4 secondi dopo
@@ -132,9 +131,7 @@ async def main():
                 parts.append(clip(v, a / FPS, (markf - a) / FPS, top, bot, f'r{k}a'))
                 parts.append(clip(v, markf / FPS, (endf - markf) / FPS, top_done, bot, f'r{k}b'))
             end = await card(b, f'''<div class="ab H" style="left:40px;right:40px;top:420px;font-size:190px">TI?</div>
-                <div class="ab I" style="left:40px;right:40px;top:690px;font-size:60px">E tu?</div>
                 <div class="ab I" style="left:60px;right:60px;top:860px;font-size:56px">Mbaje gazin në tokë,<br>lëshoje në ajër</div>
-                <div class="ab I" style="left:60px;right:60px;top:1030px;font-size:44px;-webkit-text-stroke:7px {INK}">gas a terra, mollalo in aria</div>
                 <div class="pill" style="left:50%;transform:translateX(-50%);top:1230px;font-size:46px">LUAJ FALAS · LINK NË BIO</div>
                 <img src="{badge}" style="position:absolute;left:50%;top:1380px;width:240px;transform:translateX(-50%) rotate(-6deg)">''', 'end2', '#CFEFFF')
             parts.append(clip(None, 0, 2.0, None, None, 'r-end', still=end))
@@ -156,9 +153,9 @@ async def main():
                                 f'<img src="{por("teuta")}" style="position:absolute;right:70px;top:{y}px;width:{sz}px;height:{sz}px;border-radius:50%;border:9px solid {INK};background:#fff;transform:rotate(5deg)">')
             t0 = await png(b, vs(250, 60) + f'<div class="ab H" style="left:0;right:0;top:120px;font-size:120px">VS</div>'
                            + '<div class="ab H" style="left:20px;right:20px;top:345px;font-size:84px">SKËNDERBEU · TEUTA</div>'
-                           + '<div class="ab I" style="left:40px;right:40px;bottom:30px;font-size:50px">Chi arriva prima?</div>', 1080, 600, 'td0')
-            tq = await png(b, hook('KUSH FITON?', 'Chi vince? Scrivilo prima di guardare 👇', 150, 200), 1080, 600, 'tdq')
-            tw = await png(b, hook(f'FITOI {win}!', f'Ha vinto {win.title()}. Avevi indovinato?', 124, 230), 1080, 600, 'tdw')
+                           + '<div class="ab I" style="left:40px;right:40px;bottom:30px;font-size:50px">Kush arrin i pari?</div>', 1080, 600, 'td0')
+            tq = await png(b, hook('KUSH FITON?', 'Shkruaje para fundit 👇', 150, 200), 1080, 600, 'tdq')
+            tw = await png(b, hook(f'FITOI {win}!', 'E qëllove?', 124, 230), 1080, 600, 'tdw')
             # fermo immagine: lo stesso fotogramma ripetuto 1,6 s con la scritta grande sopra il gioco
             fr = os.path.join(v, f'{freeze:05d}.jpg'); fz = os.path.join(TMP, 'freeze'); os.makedirs(fz, exist_ok=True)
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', fr, '-vf', 'eq=brightness=-0.12:saturation=0.7', os.path.join(fz, 'f.jpg')], check=True)
@@ -169,7 +166,7 @@ async def main():
             parts.append(clip(v, first / FPS, (min(len(st), done + round(1.8 * FPS)) - first) / FPS, tw, bot, 'd4'))
             end = await card(b, vs(330, 330) + f'''<div class="ab H" style="left:0;right:0;top:430px;font-size:150px">VS</div>
                 <div class="ab H" style="left:40px;right:40px;top:760px;font-size:96px">KUSH ËSHTË<br>MË I FORTË?</div>
-                <div class="ab I" style="left:40px;right:40px;top:1010px;font-size:54px">Chi è più forte? Scrivi il tuo eroe 👇</div>
+                <div class="ab I" style="left:40px;right:40px;top:1010px;font-size:54px">Shkruaj heroin tënd 👇</div>
                 <div class="pill" style="left:50%;transform:translateX(-50%);top:1180px;font-size:46px">LUAJ FALAS · LINK NË BIO</div>
                 <img src="{badge}" style="position:absolute;left:50%;top:1330px;width:240px;transform:translateX(-50%) rotate(-6deg)">''', 'end3', '#FFE9A8')
             parts.append(clip(None, 0, 2.2, None, None, 'd-end', still=end))
@@ -179,12 +176,11 @@ async def main():
             print('4 gazi', flush=True)
             v, st = await record(b, Q4, DUR4, 'g', show='#c,#stamp')
             cut = next((i for i, s in enumerate(st) if s[1]), None); print('  ribaltamento al fotogramma', cut, flush=True)
-            t1 = await png(b, hook('MOS E SHTYP<br>GAZIN.', 'Non premere il gas.', 124, 170), 1080, 600, 'tg1')
-            t2 = await png(b, hook('SERIOZISHT.', 'Sul serio.', 150, 260), 1080, 600, 'tg2')
+            t1 = await png(b, hook('MOS E SHTYP<br>GAZIN.', '', 124, 170), 1080, 600, 'tg1')
+            t2 = await png(b, hook('SERIOZISHT.', '', 150, 260), 1080, 600, 'tg2')
             a = max(1, cut - round(1.2 * FPS)) if cut else round(DUR4 * FPS / 2)
             parts = [clip(v, 0, a / FPS, t1, bot, 'g1'), clip(v, a / FPS, (len(st) - a) / FPS, t2, bot, 'g2')]
             end = await card(b, f'''<div class="ab H" style="left:40px;right:40px;top:430px;font-size:120px">SA HERË<br>TË KA<br>NDODHUR?</div>
-                <div class="ab I" style="left:40px;right:40px;top:860px;font-size:58px">Quante volte ti è successo?</div>
                 <div class="ab H" style="left:40px;right:40px;top:1000px;font-size:110px;color:#fff">👇</div>
                 <div class="pill" style="left:50%;transform:translateX(-50%);top:1180px;font-size:46px">LUAJ FALAS · LINK NË BIO</div>
                 <img src="{badge}" style="position:absolute;left:50%;top:1330px;width:240px;transform:translateX(-50%) rotate(-6deg)">''', 'end4', SUN)
@@ -197,23 +193,21 @@ async def main():
             # 1) i 18 piloti, uno ogni 0,13 s
             for k, (pid, nm) in enumerate(PIL):
                 c = await card(b, f'''<div class="ab H" style="left:30px;right:30px;top:230px;font-size:104px">BËRA NJË LOJË<br>ME HERONJTË TANË</div>
-                    <div class="ab I" style="left:40px;right:40px;top:500px;font-size:50px">Ho fatto un gioco con i nostri eroi</div>
                     <img src="{uri(A('piloti', pid + '-por.webp'), 'image/webp')}" style="position:absolute;left:50%;top:680px;width:560px;height:560px;transform:translateX(-50%) rotate({(-4, 3, -2, 4)[k % 4]}deg);border-radius:50%;border:12px solid {INK};box-shadow:0 14px 0 {INK};background:#fff">
                     <div class="tag" style="left:50%;transform:translateX(-50%) rotate(-3deg);top:1250px;font-size:72px;background:{SUN};color:{INK}">{nm}</div>
                     <div class="ab I" style="right:40px;top:60px;font-size:40px">{k + 1}/18</div>''', f'p{k}', '#FFE9A8')
                 parts.append(clip(None, 0, .2 if k else .7, None, None, f'p{k}', still=c))
             # 2) gioco: città, salti, gara
-            tH = await png(b, hook('BËRA NJË LOJË<br>ME HERONJTË TANË', 'Ho fatto un gioco con i nostri eroi', 104, 130), 1080, 600, 'th')
+            tH = await png(b, hook('BËRA NJË LOJË<br>ME HERONJTË TANË', '', 104, 130), 1080, 600, 'th')
             for k, (q, sk, du, cap_sq, cap_it) in enumerate([
-                    ('go=adv&w=0&pilot=skenderbeu&bot&seed=4', 1.6, 1.8, '12 QYTETE', '12 città'),
-                    ('go=adv&w=2&pilot=kulshedra&bot&seed=4', 1.6, 1.6, 'NGA MALET NË DET', 'dai monti al mare'),
-                    ('go=race&w=3&r=1&pilot=teuta&bot&seed=2', 4.2, 2.4, 'GARA ME 4', 'gare a 4 piloti')]):
+                    ('go=adv&w=0&pilot=skenderbeu&bot&seed=4', 1.6, 1.8, '12 QYTETE', ''),
+                    ('go=adv&w=2&pilot=kulshedra&bot&seed=4', 1.6, 1.6, 'NGA MALET NË DET', ''),
+                    ('go=race&w=3&r=1&pilot=teuta&bot&seed=2', 4.2, 2.4, 'GARA ME 4', '')]):
                 v, _ = await record(b, q, du, f'h{k}', skip=sk, show='#c,#count')
-                top = await png(b, hook(cap_sq, cap_it, 128, 230), 1080, 600, f'th{k}')
+                top = await png(b, hook(cap_sq, '', 128, 230), 1080, 600, f'th{k}')
                 parts.append(clip(v, 0, du, top, bot, f'h{k}'))
             end = await card(b, f'''<img src="{badge}" style="position:absolute;left:50%;top:330px;width:620px;transform:translateX(-50%) rotate(-6deg)">
                 <div class="ab H" style="left:40px;right:40px;top:1020px;font-size:112px">FALAS.<br>PA APLIKACION.</div>
-                <div class="ab I" style="left:40px;right:40px;top:1290px;font-size:54px">Gratis. Senza app.</div>
                 <div class="pill" style="left:50%;transform:translateX(-50%);top:1420px;font-size:46px">LINK NË BIO</div>''', 'end5', SUN)
             parts.append(clip(None, 0, 2.4, None, None, 'h-end', still=end))
             join(parts, '5-bera-nje-loje.mp4')
