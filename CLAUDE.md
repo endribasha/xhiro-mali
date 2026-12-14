@@ -26,6 +26,9 @@ tools/notte.py          sfondi delle due piste sfida: oggi sono dipinti con Higg
 tools/web.py            icone, manifest e anteprima dei link (og.jpg) in web/; build.py li copia in dist/
 tools/promo.py          materiale per Instagram dal gioco vero (promo/, ignorata da git): foto profilo, 6 post, storia, 2 reel
                         (i reel sono ripresi fotogramma per fotogramma con un orologio virtuale; `promo.py post` o `promo.py reel` rifà una parte sola)
+tools/clickbait.py      5 video brevi per i social dal gioco vero (promo/clickbait/): città, «3 su 4 si ribaltano», duello Skënderbeu-Teuta,
+                        «non premere il gas», «ho fatto un gioco con i nostri eroi». Le salite e i semi scelti sono in fondo al file:
+                        se cambiano fisica o piste, rifai le prove (lo script stampa chi si ribalta e chi vince) e correggi i testi
 tests/shot.py           screenshot di una schermata, con errori JS
 tests/coppa.py          una coppa intera (tre gare vinte) dall'inizio alla schermata delle coppe
 tests/bal.py            equilibrio dei piloti: il pilota automatico corre la gara 3 e si misurano tempi e ribaltamenti
